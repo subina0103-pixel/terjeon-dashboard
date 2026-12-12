@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>터전 공인중개사 | 데이터로 살피다</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f7f8fa; --surface:#ffffff; --surface2:#f1f3f6; --text:#15181e; --text2:#666b76;
+  --line:#e4e7ec; --navy:#15294d; --navy2:#1d3a68;
+  --blue:#257de0; --orange:#f47230; --aqua:#00b894; --yellow:#f2a600; --violet:#6a4ce2; --green:#0aac23; --red:#dc3c3d;
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#0b0d10; --surface:#15171b; --surface2:#1b1e23; --text:#eceef1; --text2:#9199a6;
+    --line:#2a2d33; --navy:#0e1b30; --navy2:#16294a;
+    --blue:#338ced; --orange:#e76624; --aqua:#00a888; --yellow:#d28e05; --violet:#9887ef; --green:#19c23a; --red:#eb6263;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0b0d10; --surface:#15171b; --surface2:#1b1e23; --text:#eceef1; --text2:#9199a6;
+  --line:#2a2d33; --navy:#0e1b30; --navy2:#16294a;
+  --blue:#338ced; --orange:#e76624; --aqua:#00a888; --yellow:#d28e05; --violet:#9887ef; --green:#19c23a; --red:#eb6263;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{
+  margin:0; color:var(--text);
+  font-family:"Pretendard Variable","Noto Sans KR",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));
+  line-height:1.5;
+}
+h1,h2,h3{font-family:"Space Grotesk","Noto Sans KR",sans-serif; text-wrap:balance; letter-spacing:-0.01em; margin:0}
+a{color:inherit}
+.wrap{max-width:1180px; margin:0 auto}
+
+header.site{
+  position:sticky; top:0; z-index:20;
+  background:var(--navy); color:#fff; border-bottom:1px solid rgba(255,255,255,.08);
+}
+header.site .bar{display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.85rem 0; max-width:1180px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px));}
+.brand{display:flex; align-items:center; gap:.5rem; font-weight:700; font-size:1.02rem; text-decoration:none; color:#fff; white-space:nowrap}
+.brand .mark{width:26px; height:26px; border-radius:7px; background:linear-gradient(135deg,var(--blue),var(--aqua)); display:flex; align-items:center; justify-content:center; font-size:14px; flex:none}
+.sitenav{display:flex; gap:.2rem; overflow-x:auto}
+.sitenav a{font-size:.84rem; color:rgba(255,255,255,.75); text-decoration:none; padding:.5rem .8rem; border-radius:8px; white-space:nowrap}
+.sitenav a:hover, .sitenav a.active{color:#fff; background:rgba(255,255,255,.1)}
+
+.hero{background:linear-gradient(170deg,var(--navy),var(--navy2)); color:#fff; padding-block:3.4rem 3rem}
+.hero .inner{max-width:1180px; margin:0 auto}
+.hero .eyebrow{font-size:.78rem; letter-spacing:.1em; text-transform:uppercase; color:rgba(255,255,255,.6); margin:0 0 .7rem}
+.hero h1{font-size:clamp(1.8rem,4.2vw,2.6rem); margin:0 0 .8rem; max-width:18ch}
+.hero p{color:rgba(255,255,255,.78); max-width:56ch; font-size:.98rem; margin:0}
+.cards{display:grid; grid-template-columns:repeat(3,1fr); gap:1.1rem; padding-block:2.2rem; margin-top:-2.4rem; position:relative; z-index:2}
+.card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:1.3rem 1.4rem; display:flex; flex-direction:column; gap:.6rem; min-width:0;
+  box-shadow:0 10px 30px -18px rgba(0,0,0,.25); text-decoration:none; color:var(--text);
+  transition:transform .15s ease, border-color .15s ease;
+}
+.card:hover{transform:translateY(-3px); border-color:var(--blue)}
+.card .icon{width:42px; height:42px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:20px}
+.card .tag{font-size:.72rem; color:var(--text2); letter-spacing:.06em; text-transform:uppercase; font-weight:700}
+.card h3{font-size:1.1rem}
+.card p{font-size:.84rem; color:var(--text2); margin:0}
+.card .go{font-size:.82rem; color:var(--blue); font-weight:600; margin-top:auto}
+.section{padding-block:2.6rem}
+.section h2{font-size:1.4rem; margin-bottom:.5rem}
+.section .lede{color:var(--text2); max-width:62ch; font-size:.92rem}
+.about{display:grid; grid-template-columns:1fr 1.4fr; gap:2rem; align-items:start}
+.about .label{font-size:.74rem; letter-spacing:.08em; text-transform:uppercase; color:var(--blue); font-weight:700; margin-bottom:.4rem}
+.stats-strip{display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-top:1.6rem}
+.stats-strip .s{background:var(--surface2); border-radius:12px; padding:.9rem 1rem}
+.stats-strip .s b{display:block; font-size:1.3rem; font-variant-numeric:tabular-nums}
+.stats-strip .s span{font-size:.74rem; color:var(--text2)}
+footer.site{border-top:1px solid var(--line); padding-block:1.6rem; color:var(--text2); font-size:.78rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:.5rem}
+@media (max-width:860px){
+  .cards{grid-template-columns:1fr}
+  .about{grid-template-columns:1fr}
+  .stats-strip{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="bar">
+    <a href="index.html" class="brand"><span class="mark">터</span>터전 공인중개사</a>
+    <nav class="sitenav">
+      <a href="index.html" class="active">홈</a>
+      <a href="realestate.html">부동산 거래 분석</a>
+      <a href="store.html">상권·점포 분석</a>
+      <a href="timeseries.html">시계열 분석</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="inner wrap">
+    <p class="eyebrow">TERJEON REALTY · DATA INSIGHT</p>
+    <h1>데이터로 살피는 부동산, 터전 공인중개사</h1>
+    <p>실거래가·상권·시계열 데이터를 QGIS와 직접 분석해 지역의 흐름을 숫자와 지도로 보여드립니다. 아래 대시보드에서 강동구 실거래, 강북구 상권, 대구시 커피전문점 변화를 확인하세요.</p>
+  </div>
+</div>
+<div class="wrap">
+  <div class="cards">
+    <a href="realestate.html" class="card">
+      <span class="icon" style="background:rgba(37,125,224,.12); color:var(--blue)">🏠</span>
+      <span class="tag">01 / Real Estate</span>
+      <h3>강동구 · 부동산 실거래</h3>
+      <p>2025년 1~12월 강동구 실거래가 43,921건을 행정동별 거래량·매매가·거래유형으로 분석합니다.</p>
+      <span class="go">대시보드 바로가기 →</span>
+    </a>
+    <a href="store.html" class="card">
+      <span class="icon" style="background:rgba(0,184,148,.12); color:var(--aqua)">🏪</span>
+      <span class="tag">02 / Store</span>
+      <h3>강북구 · 동선별 점포</h3>
+      <p>지하철·버스 보로노이 분할과 20m 동선 버퍼로 수유역 일대 상가업소 480건의 업종·층별 분포를 비교합니다.</p>
+      <span class="go">대시보드 바로가기 →</span>
+    </a>
+    <a href="timeseries.html" class="card">
+      <span class="icon" style="background:rgba(106,76,226,.12); color:var(--violet)">📈</span>
+      <span class="tag">03 / Time Series</span>
+      <h3>대구시 · 커피전문점 시계열</h3>
+      <p>2015~2020년 142개 행정동별 점포수 변화와 증가·감소 추이를 연도별로 살펴봅니다.</p>
+      <span class="go">대시보드 바로가기 →</span>
+    </a>
+  </div>
+
+  <div class="section about">
+    <div>
+      <p class="label">About Terjeon</p>
+      <h2>분석으로 설명하는 부동산</h2>
+    </div>
+    <div>
+      <p class="lede">터전 공인중개사는 부동산에 관한 정보를 숫자와 지도로 쉽고 명확하게 전달합니다. QGIS 공간분석(보로노이 분할, 버퍼, 교차분석, 시계열 조인)으로 만든 실제 결과를 그대로 대시보드에 담아, 거래·상권·시계열 세 관점에서 지역 특성을 확인할 수 있도록 돕습니다.</p>
+      <div class="stats-strip">
+        <div class="s"><b>43,921</b><span>강동구 실거래 건수(2025)</span></div>
+        <div class="s"><b>480</b><span>수유역 동선버퍼 內 상가업소</span></div>
+        <div class="s"><b>142</b><span>대구 분석 행정동 수</span></div>
+        <div class="s"><b>6</b><span>대구 분석 연도(2015–2020)</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<footer class="site wrap">
+  <span>© 2026 터전 공인중개사. GIS부동산빅데이터실무 13주차 실습 결과물.</span>
+  <span>QGIS 3.40.1 공간분석 · AI(Claude) 데이터 정리 및 시각화</span>
+</footer>
+
+</body>
+</html>

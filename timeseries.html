@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>대구 커피전문점 시계열 분석 | 터전 공인중개사</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f7f8fa; --surface:#ffffff; --surface2:#f1f3f6; --text:#15181e; --text2:#666b76;
+  --line:#e4e7ec; --navy:#15294d; --navy2:#1d3a68;
+  --blue:#257de0; --orange:#f47230; --aqua:#00b894; --yellow:#f2a600; --violet:#6a4ce2; --green:#0aac23; --red:#dc3c3d;
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#0b0d10; --surface:#15171b; --surface2:#1b1e23; --text:#eceef1; --text2:#9199a6;
+    --line:#2a2d33; --navy:#0e1b30; --navy2:#16294a;
+    --blue:#338ced; --orange:#e76624; --aqua:#00a888; --yellow:#d28e05; --violet:#9887ef; --green:#19c23a; --red:#eb6263;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0b0d10; --surface:#15171b; --surface2:#1b1e23; --text:#eceef1; --text2:#9199a6;
+  --line:#2a2d33; --navy:#0e1b30; --navy2:#16294a;
+  --blue:#338ced; --orange:#e76624; --aqua:#00a888; --yellow:#d28e05; --violet:#9887ef; --green:#19c23a; --red:#eb6263;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{
+  margin:0; color:var(--text);
+  font-family:"Pretendard Variable","Noto Sans KR",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));
+  line-height:1.5;
+}
+h1,h2,h3{font-family:"Space Grotesk","Noto Sans KR",sans-serif; text-wrap:balance; letter-spacing:-0.01em; margin:0}
+a{color:inherit}
+.wrap{max-width:1180px; margin:0 auto}
+
+header.site{
+  position:sticky; top:0; z-index:20;
+  background:var(--navy); color:#fff; border-bottom:1px solid rgba(255,255,255,.08);
+}
+header.site .bar{display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.85rem 0; max-width:1180px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px));}
+.brand{display:flex; align-items:center; gap:.5rem; font-weight:700; font-size:1.02rem; text-decoration:none; color:#fff; white-space:nowrap}
+.brand .mark{width:26px; height:26px; border-radius:7px; background:linear-gradient(135deg,var(--blue),var(--aqua)); display:flex; align-items:center; justify-content:center; font-size:14px; flex:none}
+.sitenav{display:flex; gap:.2rem; overflow-x:auto}
+.sitenav a{font-size:.84rem; color:rgba(255,255,255,.75); text-decoration:none; padding:.5rem .8rem; border-radius:8px; white-space:nowrap}
+.sitenav a:hover, .sitenav a.active{color:#fff; background:rgba(255,255,255,.1)}
+
+.dash-head{background:linear-gradient(170deg,var(--navy),var(--navy2)); color:#fff; padding-block:2.2rem 1.8rem}
+.dash-head .inner{max-width:1180px; margin:0 auto}
+.dash-head .eyebrow{font-size:.74rem; letter-spacing:.1em; text-transform:uppercase; color:rgba(255,255,255,.6); margin-bottom:.5rem}
+.dash-head h1{font-size:clamp(1.4rem,3vw,1.9rem); margin-bottom:.4rem}
+.dash-head p{color:rgba(255,255,255,.75); font-size:.88rem; max-width:62ch; margin:0}
+.dash-body{padding-block:1.6rem 3rem}
+.filterbar{
+  display:flex; flex-wrap:wrap; gap:.7rem; align-items:end; background:var(--surface); border:1px solid var(--line);
+  border-radius:var(--radius); padding:1rem 1.1rem; margin-bottom:1.4rem;
+}
+.field{display:flex; flex-direction:column; gap:.3rem; min-width:0}
+.field label{font-size:.72rem; color:var(--text2); font-weight:600}
+.field select, .field input{
+  font-size:.85rem; padding:.5rem .6rem; border-radius:8px; border:1px solid var(--line);
+  background:var(--surface2); color:var(--text); min-width:120px;
+}
+.field input{min-width:180px}
+.field.grow{flex:1 1 220px}
+.btnrow{display:flex; gap:.5rem; margin-left:auto}
+button.btn{
+  font-size:.84rem; padding:.55rem .9rem; border-radius:8px; border:1px solid var(--line);
+  background:var(--surface2); color:var(--text); cursor:pointer; font-weight:600;
+}
+button.btn.primary{background:var(--blue); border-color:var(--blue); color:#fff}
+button.btn:hover{filter:brightness(1.06)}
+.kpis{display:grid; grid-template-columns:repeat(5,1fr); gap:.8rem; margin-bottom:1.5rem}
+.kpi{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:.9rem 1rem; min-width:0}
+.kpi .v{font-size:1.5rem; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap}
+.kpi .v.good{color:var(--green)} .kpi .v.bad{color:var(--red)}
+.kpi .l{font-size:.74rem; color:var(--text2); margin-top:.2rem}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:1rem}
+.panel{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1rem 1.2rem .8rem; margin-bottom:1rem; min-width:0}
+.panel h3{font-size:.92rem; margin-bottom:.15rem}
+.panel .sub{font-size:.78rem; color:var(--text2); margin-bottom:.5rem}
+.panel.full{grid-column:1/-1}
+table{width:100%; border-collapse:collapse; font-size:.8rem}
+th,td{text-align:left; padding:.4rem .55rem; border-bottom:1px solid var(--line)}
+th{color:var(--text2); font-weight:600; font-size:.73rem; text-transform:uppercase; letter-spacing:.02em}
+td.num, th.num{text-align:right; font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}
+.legend{display:flex; gap:1rem; flex-wrap:wrap; font-size:.76rem; color:var(--text2); margin-top:.6rem}
+.legend .dot{display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:.35rem; vertical-align:middle}
+.panel .body{position:relative}
+.chart-tip{
+  position:absolute; pointer-events:none; opacity:0; transition:opacity .08s ease;
+  background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:.45rem .65rem;
+  font-size:.74rem; line-height:1.45; box-shadow:0 10px 26px -14px rgba(0,0,0,.4); z-index:6; white-space:nowrap;
+}
+.chart-tip b{font-variant-numeric:tabular-nums}
+svg .hit{cursor:pointer}
+footer.site{border-top:1px solid var(--line); padding-block:1.6rem; color:var(--text2); font-size:.78rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:.5rem}
+@media (max-width:860px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="bar">
+    <a href="index.html" class="brand"><span class="mark">터</span>터전 공인중개사</a>
+    <nav class="sitenav">
+      <a href="index.html">홈</a>
+      <a href="realestate.html">부동산 거래 분석</a>
+      <a href="store.html">상권·점포 분석</a>
+      <a href="timeseries.html" class="active">시계열 분석</a>
+    </nav>
+  </div>
+</header>
+
+<div class="dash-head">
+  <div class="inner wrap">
+    <p class="eyebrow">TERJEON REALTY · DATA INSIGHT</p>
+    <h1>대구시 커피전문점 시계열 분석</h1>
+    <p>터전 공인중개사 | 2015–2020년 행정구역별 점포수 변화 · 데이터 기준일 2022.06.30</p>
+  </div>
+</div>
+<div class="wrap dash-body">
+  <div class="filterbar" id="filterbar"></div>
+  <div class="kpis" id="kpis"></div>
+  <div id="panels"></div>
+</div>
+<footer class="site wrap">
+  <span>© 2026 터전 공인중개사. GIS부동산빅데이터실무 13주차 실습 결과물.</span>
+  <span>QGIS 3.40.1 공간분석 · AI(Claude) 데이터 정리 및 시각화</span>
+</footer>
+
+<script>
+/* ===================== shared utilities ===================== */
+function isDark(){
+  const t = document.documentElement.getAttribute('data-theme');
+  if(t==='dark') return true;
+  if(t==='light') return false;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+const PAL = {blue:'#257de0',orange:'#f47230',aqua:'#00b894',yellow:'#f2a600',magenta:'#ee7fac',green:'#0aac23',violet:'#6a4ce2',red:'#dc3c3d'};
+function ink(){return isDark()?'#eceef1':'#15181e'}
+function ink2(){return isDark()?'#9199a6':'#666b76'}
+function gridc(){return isDark()?'#2a2d33':'#e4e7ec'}
+function fmt(n){ return n==null? '–' : Number(n).toLocaleString('ko-KR') }
+function svgEl(tag,attrs){ const el=document.createElementNS('http://www.w3.org/2000/svg',tag); for(const k in attrs) el.setAttribute(k,attrs[k]); return el; }
+function chartTip(container){ const t=document.createElement('div'); t.className='chart-tip'; container.appendChild(t); return t; }
+function placeTip(container,t,x,y,html){
+  t.innerHTML = html;
+  const cw = container.clientWidth || 600;
+  let left = x+14; if(left+170>cw) left = x-170-14; if(left<0) left=4;
+  t.style.left = left+'px'; t.style.top = Math.max(y-14,0)+'px'; t.style.opacity='1';
+}
+function hideTip(t){ t.style.opacity='0'; }
+
+function lineChart(container, series, opts={}){
+  container.innerHTML='';
+  const W=opts.w||720,H=opts.h||220,padL=48,padR=16,padT=8,padB=22;
+  const plotW=W-padL-padR, plotH=H-padT-padB;
+  const vals = series.map(d=>d[1]);
+  const maxV = Math.max(...vals)*1.12, minV = Math.min(0,Math.min(...vals));
+  const svg = svgEl('svg',{viewBox:`0 0 ${W} ${H}`, width:'100%', height:'auto'});
+  for(let i=0;i<=4;i++){
+    const y = padT + plotH - (plotH*i/4);
+    svg.appendChild(svgEl('line',{x1:padL,x2:W-padR,y1:y,y2:y,stroke:gridc(),'stroke-width':1}));
+    const lbl=svgEl('text',{x:padL-8,y:y+3,'text-anchor':'end','font-size':9,fill:ink2()});
+    lbl.textContent = Math.round(maxV*i/4).toLocaleString(); svg.appendChild(lbl);
+  }
+  const x = i => padL + (series.length<=1?0:(plotW*i/(series.length-1)));
+  const y = v => padT + plotH - ((v-minV)/(maxV-minV||1))*plotH;
+  let d=''; series.forEach((pt,i)=>{ d += (i===0?'M':'L')+x(i)+','+y(pt[1])+' '; });
+  const areaId = 'area'+Math.random().toString(36).slice(2);
+  const defs = svgEl('defs',{});
+  const grad = svgEl('linearGradient',{id:areaId,x1:0,y1:0,x2:0,y2:1});
+  grad.appendChild(svgEl('stop',{offset:'0%','stop-color':PAL.blue,'stop-opacity':0.25}));
+  grad.appendChild(svgEl('stop',{offset:'100%','stop-color':PAL.blue,'stop-opacity':0}));
+  defs.appendChild(grad); svg.appendChild(defs);
+  let areaD = d.trim() + ` L${x(series.length-1)},${padT+plotH} L${x(0)},${padT+plotH} Z`;
+  svg.appendChild(svgEl('path',{d:areaD, fill:`url(#${areaId})`, stroke:'none'}));
+  svg.appendChild(svgEl('path',{d:d.trim(), fill:'none', stroke:PAL.blue,'stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round'}));
+  series.forEach((pt,i)=>{
+    svg.appendChild(svgEl('circle',{cx:x(i),cy:y(pt[1]),r:3,fill:PAL.blue}));
+    const t = svgEl('text',{x:x(i),y:H-8,'text-anchor':'middle','font-size':9,fill:ink2()}); t.textContent=pt[0]; svg.appendChild(t);
+    const vl = svgEl('text',{x:x(i),y:y(pt[1])-8,'text-anchor':'middle','font-size':8.5,fill:ink2()}); vl.textContent=fmt(pt[1]); svg.appendChild(vl);
+  });
+  const cross = svgEl('line',{x1:0,x2:0,y1:padT,y2:padT+plotH,stroke:gridc(),'stroke-width':1,opacity:0});
+  svg.appendChild(cross);
+  const hoverDot = svgEl('circle',{r:5.5,fill:PAL.blue,stroke:isDark()?'#15171b':'#fff','stroke-width':2,opacity:0});
+  svg.appendChild(hoverDot);
+  const tip = chartTip(container);
+  series.forEach((pt,i)=>{
+    const hit = svgEl('circle',{class:'hit',cx:x(i),cy:y(pt[1]),r:11,fill:'transparent'});
+    hit.addEventListener('mouseenter',()=>{
+      cross.setAttribute('x1',x(i)); cross.setAttribute('x2',x(i)); cross.setAttribute('opacity',0.6);
+      hoverDot.setAttribute('cx',x(i)); hoverDot.setAttribute('cy',y(pt[1])); hoverDot.setAttribute('opacity',1);
+      const r = hit.getBoundingClientRect(), cr = container.getBoundingClientRect();
+      placeTip(container, tip, r.left-cr.left+r.width/2, r.top-cr.top, `<b>${pt[0]}</b><br>${fmt(pt[1])}`);
+    });
+    hit.addEventListener('mouseleave',()=>{ cross.setAttribute('opacity',0); hoverDot.setAttribute('opacity',0); hideTip(tip); });
+    svg.appendChild(hit);
+  });
+  container.appendChild(svg);
+}
+
+function hBarChart(container, data, opts={}){
+  container.innerHTML='';
+  const rowH = opts.rowH||22, padL=opts.padL||88, padR=48, padT=3;
+  const W = opts.w||560, H = padT + data.length*rowH + 3;
+  const plotW = W-padL-padR;
+  const maxV = Math.max(...data.map(d=>d[1]),1);
+  const svg = svgEl('svg',{viewBox:`0 0 ${W} ${H}`, width:'100%', height:'auto'});
+  const tip = chartTip(container);
+  data.forEach((d,i)=>{
+    const y = padT + i*rowH;
+    const w = (d[1]/maxV)*plotW;
+    const bar = svgEl('rect',{class:'hit',x:padL,y:y+3,width:Math.max(w,2),height:rowH-8,rx:4,fill:d[2]||PAL.blue});
+    bar.addEventListener('mouseenter',()=>{
+      bar.setAttribute('opacity',0.78);
+      const r = bar.getBoundingClientRect(), cr = container.getBoundingClientRect();
+      placeTip(container, tip, r.right-cr.left, r.top-cr.top, `<b>${d[0]}</b><br>${fmt(d[1])}`);
+    });
+    bar.addEventListener('mouseleave',()=>{ bar.setAttribute('opacity',1); hideTip(tip); });
+    svg.appendChild(bar);
+    const lbl = svgEl('text',{x:padL-6,y:y+rowH/2+3,'text-anchor':'end','font-size':10.5,fill:ink()}); lbl.textContent=d[0]; svg.appendChild(lbl);
+    const vl = svgEl('text',{x:padL+w+6,y:y+rowH/2+3,'font-size':10,fill:ink2()}); vl.textContent=fmt(d[1]); svg.appendChild(vl);
+  });
+  container.appendChild(svg);
+}
+
+function vBarChart(container, data, opts={}){
+  container.innerHTML='';
+  const W=opts.w||560,H=opts.h||200,padL=42,padR=14,padT=12,padB=28;
+  const plotW=W-padL-padR, plotH=H-padT-padB;
+  const vals=data.map(d=>d[1]);
+  const maxV=Math.max(...vals,0), minV=Math.min(...vals,0);
+  const span = (maxV-minV)||1;
+  const zero = padT + plotH - ((0-minV)/span)*plotH;
+  const svg = svgEl('svg',{viewBox:`0 0 ${W} ${H}`, width:'100%', height:'auto'});
+  svg.appendChild(svgEl('line',{x1:padL,x2:W-padR,y1:zero,y2:zero,stroke:gridc(),'stroke-width':1}));
+  const bw = plotW/data.length;
+  const tip = chartTip(container);
+  data.forEach((d,i)=>{
+    const x = padL + i*bw + bw*0.2, w=bw*0.6;
+    const yTop = padT + plotH - ((Math.max(d[1],0)-minV)/span)*plotH;
+    const yBot = padT + plotH - ((Math.min(d[1],0)-minV)/span)*plotH;
+    const h = Math.max(Math.abs(yBot-yTop),1);
+    const color = opts.single || (d[1]>=0?PAL.green:PAL.red);
+    const bar = svgEl('rect',{class:'hit',x,y:Math.min(yTop,yBot),width:w,height:h,rx:3,fill:color});
+    bar.addEventListener('mouseenter',()=>{
+      bar.setAttribute('opacity',0.78);
+      const r = bar.getBoundingClientRect(), cr = container.getBoundingClientRect();
+      placeTip(container, tip, r.left-cr.left+r.width/2, r.top-cr.top, `<b>${d[0]}</b><br>${(d[1]>0?'+':'')+fmt(d[1])}`);
+    });
+    bar.addEventListener('mouseleave',()=>{ bar.setAttribute('opacity',1); hideTip(tip); });
+    svg.appendChild(bar);
+    const lv = svgEl('text',{x:x+w/2,y:(d[1]>=0?yTop-5:yBot+16),'text-anchor':'middle','font-size':9.5,fill:ink2()});
+    lv.textContent=(d[1]>0?'+':'')+fmt(d[1]); svg.appendChild(lv);
+    const t = svgEl('text',{x:x+w/2,y:H-6,'text-anchor':'middle','font-size':9.5,fill:ink2()}); t.textContent=d[0]; svg.appendChild(t);
+  });
+  container.appendChild(svg);
+}
+
+function heatmapTable(container, rows, cols, opts={}){
+  const vals = rows.flatMap(r=>cols.map(c=>r.v[c]||0));
+  const maxV = Math.max(...vals,1);
+  let html = '<div class="tablewrap"><table><thead><tr><th>행정동</th>'+cols.map(c=>`<th class="num">${opts.colLabel?opts.colLabel(c):c}</th>`).join('')+'</tr></thead><tbody>';
+  rows.forEach(r=>{
+    html += `<tr><td>${r.name}</td>` + cols.map(c=>{
+      const v = r.v[c]||0; const t = v/maxV;
+      const bg = `rgba(37,125,224,${(0.08+t*0.55).toFixed(2)})`;
+      const fg = t>0.6 ? '#fff' : 'inherit';
+      return `<td class="num" style="background:${bg};color:${fg}">${fmt(v)}</td>`;
+    }).join('') + '</tr>';
+  });
+  html += '</tbody></table></div>';
+  container.innerHTML = html;
+}
+
+function field(labelText, innerHTML){
+  const d = document.createElement('div'); d.className='field'; d.innerHTML = `<label>${labelText}</label>${innerHTML}`; return d;
+}
+function kpi(container, value, label, cls){
+  const d=document.createElement('div'); d.className='kpi';
+  d.innerHTML = `<div class="v ${cls||''}">${value}</div><div class="l">${label}</div>`;
+  container.appendChild(d);
+}
+function panel(container, {title,sub,full}){
+  const d=document.createElement('div'); d.className='panel'+(full?' full':'');
+  d.innerHTML = `<h3>${title}</h3>${sub?`<div class="sub">${sub}</div>`:''}<div class="body"></div>`;
+  container.appendChild(d);
+  return d.querySelector('.body');
+}
+function downloadCsv(filename, rows){
+  const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  const blob = new Blob(['﻿'+csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 2000);
+}
+
+/* ===================== DATA ===================== */
+const DAEGU = [{"name": "삼덕동", "y2015": 44, "y2016": 97, "y2017": 71, "y2018": 91, "y2019": 135, "y2020": 169}, {"name": "성내1동", "y2015": 146, "y2016": 223, "y2017": 173, "y2018": 177, "y2019": 274, "y2020": 278}, {"name": "성내2동", "y2015": 58, "y2016": 112, "y2017": 92, "y2018": 106, "y2019": 155, "y2020": 194}, {"name": "성내3동", "y2015": 11, "y2016": 15, "y2017": 13, "y2018": 18, "y2019": 23, "y2020": 32}, {"name": "대신동", "y2015": 21, "y2016": 44, "y2017": 35, "y2018": 34, "y2019": 35, "y2020": 43}, {"name": "남산1동", "y2015": 20, "y2016": 26, "y2017": 27, "y2018": 25, "y2019": 28, "y2020": 28}, {"name": "남산2동", "y2015": 13, "y2016": 13, "y2017": 20, "y2018": 21, "y2019": 26, "y2020": 44}, {"name": "남산3동", "y2015": 4, "y2016": 5, "y2017": 6, "y2018": 12, "y2019": 12, "y2020": 24}, {"name": "남산4동", "y2015": 10, "y2016": 13, "y2017": 17, "y2018": 21, "y2019": 20, "y2020": 19}, {"name": "대봉1동", "y2015": 19, "y2016": 40, "y2017": 42, "y2018": 50, "y2019": 55, "y2020": 76}, {"name": "대봉2동", "y2015": 6, "y2016": 5, "y2017": 8, "y2018": 10, "y2019": 12, "y2020": 15}, {"name": "동인동", "y2015": 22, "y2016": 26, "y2017": 28, "y2018": 31, "y2019": 39, "y2020": 64}, {"name": "신암1동", "y2015": 15, "y2016": 17, "y2017": 16, "y2018": 18, "y2019": 21, "y2020": 16}, {"name": "신암2동", "y2015": 11, "y2016": 14, "y2017": 14, "y2018": 15, "y2019": 16, "y2020": 20}, {"name": "신암3동", "y2015": 5, "y2016": 7, "y2017": 5, "y2018": 6, "y2019": 6, "y2020": 10}, {"name": "신암4동", "y2015": 15, "y2016": 26, "y2017": 19, "y2018": 24, "y2019": 33, "y2020": 34}, {"name": "신암5동", "y2015": 9, "y2016": 13, "y2017": 10, "y2018": 11, "y2019": 13, "y2020": 15}, {"name": "신천1·2동", "y2015": 12, "y2016": 17, "y2017": 18, "y2018": 19, "y2019": 20, "y2020": 17}, {"name": "신천3동", "y2015": 18, "y2016": 24, "y2017": 26, "y2018": 25, "y2019": 27, "y2020": 26}, {"name": "신천4동", "y2015": 22, "y2016": 27, "y2017": 37, "y2018": 48, "y2019": 57, "y2020": 52}, {"name": "효목1동", "y2015": 18, "y2016": 29, "y2017": 26, "y2018": 26, "y2019": 28, "y2020": 34}, {"name": "효목2동", "y2015": 12, "y2016": 18, "y2017": 19, "y2018": 21, "y2019": 21, "y2020": 19}, {"name": "도평동", "y2015": 2, "y2016": 3, "y2017": 2, "y2018": 2, "y2019": 2, "y2020": 2}, {"name": "불로·봉무동", "y2015": 38, "y2016": 43, "y2017": 42, "y2018": 49, "y2019": 53, "y2020": 61}, {"name": "지저동", "y2015": 4, "y2016": 11, "y2017": 11, "y2018": 13, "y2019": 13, "y2020": 12}, {"name": "동촌동", "y2015": 12, "y2016": 18, "y2017": 16, "y2018": 16, "y2019": 16, "y2020": 15}, {"name": "방촌동", "y2015": 14, "y2016": 21, "y2017": 18, "y2018": 20, "y2019": 19, "y2020": 19}, {"name": "해안동", "y2015": 16, "y2016": 19, "y2017": 12, "y2018": 14, "y2019": 14, "y2020": 13}, {"name": "공산동", "y2015": 35, "y2016": 62, "y2017": 55, "y2018": 57, "y2019": 58, "y2020": 69}, {"name": "안심1동", "y2015": 39, "y2016": 54, "y2017": 38, "y2018": 42, "y2019": 43, "y2020": 49}, {"name": "안심2동", "y2015": 3, "y2016": 7, "y2017": 8, "y2018": 12, "y2019": 12, "y2020": 13}, {"name": "안심3동", "y2015": 15, "y2016": 20, "y2017": 15, "y2018": 17, "y2019": 18, "y2020": 21}, {"name": "안심4동", "y2015": 17, "y2016": 19, "y2017": 18, "y2018": 24, "y2019": 26, "y2020": 32}, {"name": "혁신동", "y2015": 17, "y2016": 25, "y2017": 29, "y2018": 36, "y2019": 37, "y2020": 33}, {"name": "내당1동", "y2015": 6, "y2016": 12, "y2017": 10, "y2018": 10, "y2019": 11, "y2020": 10}, {"name": "내당2·3동", "y2015": 11, "y2016": 9, "y2017": 10, "y2018": 9, "y2019": 9, "y2020": 7}, {"name": "내당4동", "y2015": 25, "y2016": 30, "y2017": 28, "y2018": 28, "y2019": 28, "y2020": 31}, {"name": "비산1동", "y2015": 2, "y2016": 2, "y2017": 4, "y2018": 5, "y2019": 5, "y2020": 8}, {"name": "비산2·3동", "y2015": 17, "y2016": 18, "y2017": 14, "y2018": 17, "y2019": 17, "y2020": 26}, {"name": "비산4동", "y2015": 5, "y2016": 5, "y2017": 6, "y2018": 6, "y2019": 6, "y2020": 9}, {"name": "비산5동", "y2015": 20, "y2016": 22, "y2017": 23, "y2018": 25, "y2019": 25, "y2020": 28}, {"name": "비산6동", "y2015": 7, "y2016": 8, "y2017": 7, "y2018": 8, "y2019": 8, "y2020": 10}, {"name": "비산7동", "y2015": 72, "y2016": 94, "y2017": 97, "y2018": 102, "y2019": 102, "y2020": 107}, {"name": "평리1동", "y2015": 5, "y2016": 6, "y2017": 6, "y2018": 7, "y2019": 7, "y2020": 9}, {"name": "평리2동", "y2015": 5, "y2016": 7, "y2017": 7, "y2018": 8, "y2019": 8, "y2020": 10}, {"name": "평리3동", "y2015": 20, "y2016": 24, "y2017": 24, "y2018": 27, "y2019": 28, "y2020": 29}, {"name": "평리4동", "y2015": 18, "y2016": 23, "y2017": 19, "y2018": 21, "y2019": 21, "y2020": 27}, {"name": "평리5동", "y2015": 7, "y2016": 9, "y2017": 5, "y2018": 5, "y2019": 5, "y2020": 3}, {"name": "평리6동", "y2015": 7, "y2016": 7, "y2017": 7, "y2018": 9, "y2019": 9, "y2020": 8}, {"name": "상중이동", "y2015": 18, "y2016": 22, "y2017": 23, "y2018": 23, "y2019": 23, "y2020": 26}, {"name": "원대동", "y2015": 13, "y2016": 14, "y2017": 13, "y2018": 15, "y2019": 15, "y2020": 18}, {"name": "이천동", "y2015": 5, "y2016": 11, "y2017": 15, "y2018": 15, "y2019": 15, "y2020": 22}, {"name": "봉덕1동", "y2015": 14, "y2016": 27, "y2017": 24, "y2018": 26, "y2019": 27, "y2020": 33}, {"name": "봉덕2동", "y2015": 11, "y2016": 18, "y2017": 18, "y2018": 20, "y2019": 20, "y2020": 26}, {"name": "봉덕3동", "y2015": 10, "y2016": 22, "y2017": 22, "y2018": 25, "y2019": 25, "y2020": 35}, {"name": "대명1동", "y2015": 6, "y2016": 9, "y2017": 14, "y2018": 16, "y2019": 17, "y2020": 22}, {"name": "대명2동", "y2015": 31, "y2016": 45, "y2017": 35, "y2018": 38, "y2019": 46, "y2020": 36}, {"name": "대명3동", "y2015": 19, "y2016": 34, "y2017": 34, "y2018": 41, "y2019": 46, "y2020": 40}, {"name": "대명4동", "y2015": 16, "y2016": 19, "y2017": 16, "y2018": 16, "y2019": 20, "y2020": 22}, {"name": "대명5동", "y2015": 21, "y2016": 33, "y2017": 29, "y2018": 35, "y2019": 40, "y2020": 41}, {"name": "대명6동", "y2015": 8, "y2016": 13, "y2017": 14, "y2018": 16, "y2019": 16, "y2020": 23}, {"name": "대명9동", "y2015": 24, "y2016": 38, "y2017": 39, "y2018": 45, "y2019": 48, "y2020": 61}, {"name": "대명10동", "y2015": 9, "y2016": 11, "y2017": 10, "y2018": 13, "y2019": 13, "y2020": 18}, {"name": "대명11동", "y2015": 16, "y2016": 11, "y2017": 12, "y2018": 13, "y2019": 16, "y2020": 18}, {"name": "고성동", "y2015": 5, "y2016": 6, "y2017": 5, "y2018": 6, "y2019": 10, "y2020": 16}, {"name": "칠성동", "y2015": 36, "y2016": 64, "y2017": 47, "y2018": 63, "y2019": 79, "y2020": 93}, {"name": "침산1동", "y2015": 5, "y2016": 6, "y2017": 7, "y2018": 9, "y2019": 10, "y2020": 13}, {"name": "침산2동", "y2015": 7, "y2016": 10, "y2017": 12, "y2018": 12, "y2019": 15, "y2020": 18}, {"name": "침산3동", "y2015": 11, "y2016": 16, "y2017": 11, "y2018": 14, "y2019": 16, "y2020": 21}, {"name": "산격1동", "y2015": 4, "y2016": 5, "y2017": 5, "y2018": 7, "y2019": 8, "y2020": 11}, {"name": "산격2동", "y2015": 14, "y2016": 40, "y2017": 31, "y2018": 38, "y2019": 46, "y2020": 68}, {"name": "산격3동", "y2015": 66, "y2016": 80, "y2017": 46, "y2018": 49, "y2019": 57, "y2020": 78}, {"name": "산격4동", "y2015": 7, "y2016": 8, "y2017": 11, "y2018": 11, "y2019": 12, "y2020": 15}, {"name": "복현1동", "y2015": 12, "y2016": 15, "y2017": 15, "y2018": 15, "y2019": 19, "y2020": 31}, {"name": "복현2동", "y2015": 12, "y2016": 15, "y2017": 14, "y2018": 18, "y2019": 21, "y2020": 30}, {"name": "검단동", "y2015": 4, "y2016": 4, "y2017": 3, "y2018": 3, "y2019": 3, "y2020": 4}, {"name": "무태조야동", "y2015": 16, "y2016": 26, "y2017": 24, "y2018": 24, "y2019": 24, "y2020": 33}, {"name": "태전2동", "y2015": 14, "y2016": 21, "y2017": 25, "y2018": 28, "y2019": 28, "y2020": 39}, {"name": "관문동", "y2015": 11, "y2016": 19, "y2017": 26, "y2018": 34, "y2019": 34, "y2020": 47}, {"name": "읍내동", "y2015": 24, "y2016": 25, "y2017": 28, "y2018": 32, "y2019": 32, "y2020": 46}, {"name": "관음동", "y2015": 14, "y2016": 15, "y2017": 15, "y2018": 15, "y2019": 15, "y2020": 25}, {"name": "태전1동", "y2015": 23, "y2016": 46, "y2017": 43, "y2018": 47, "y2019": 48, "y2020": 56}, {"name": "구암동", "y2015": 19, "y2016": 28, "y2017": 29, "y2018": 37, "y2019": 39, "y2020": 38}, {"name": "노원동", "y2015": 27, "y2016": 32, "y2017": 32, "y2018": 35, "y2019": 37, "y2020": 49}, {"name": "동천동", "y2015": 47, "y2016": 58, "y2017": 48, "y2018": 60, "y2019": 60, "y2020": 49}, {"name": "국우동", "y2015": 29, "y2016": 32, "y2017": 32, "y2018": 36, "y2019": 36, "y2020": 55}, {"name": "대현동", "y2015": 23, "y2016": 37, "y2017": 38, "y2018": 45, "y2019": 45, "y2020": 59}, {"name": "범어1동", "y2015": 30, "y2016": 51, "y2017": 56, "y2018": 55, "y2019": 56, "y2020": 67}, {"name": "범어2동", "y2015": 16, "y2016": 27, "y2017": 23, "y2018": 34, "y2019": 37, "y2020": 50}, {"name": "범어3동", "y2015": 20, "y2016": 24, "y2017": 31, "y2018": 36, "y2019": 37, "y2020": 55}, {"name": "범어4동", "y2015": 22, "y2016": 38, "y2017": 24, "y2018": 28, "y2019": 30, "y2020": 61}, {"name": "만촌1동", "y2015": 20, "y2016": 28, "y2017": 37, "y2018": 44, "y2019": 46, "y2020": 49}, {"name": "만촌2동", "y2015": 12, "y2016": 22, "y2017": 23, "y2018": 25, "y2019": 26, "y2020": 32}, {"name": "만촌3동", "y2015": 22, "y2016": 37, "y2017": 28, "y2018": 30, "y2019": 32, "y2020": 55}, {"name": "수성1가동", "y2015": 18, "y2016": 22, "y2017": 18, "y2018": 19, "y2019": 20, "y2020": 30}, {"name": "수성2·3가동", "y2015": 18, "y2016": 25, "y2017": 25, "y2018": 29, "y2019": 30, "y2020": 40}, {"name": "수성4가동", "y2015": 11, "y2016": 16, "y2017": 19, "y2018": 22, "y2019": 24, "y2020": 20}, {"name": "황금1동", "y2015": 11, "y2016": 18, "y2017": 17, "y2018": 20, "y2019": 21, "y2020": 28}, {"name": "황금2동", "y2015": 15, "y2016": 19, "y2017": 26, "y2018": 26, "y2019": 29, "y2020": 40}, {"name": "중동", "y2015": 9, "y2016": 19, "y2017": 21, "y2018": 25, "y2019": 26, "y2020": 26}, {"name": "상동", "y2015": 17, "y2016": 33, "y2017": 34, "y2018": 42, "y2019": 46, "y2020": 53}, {"name": "파동", "y2015": 7, "y2016": 14, "y2017": 9, "y2018": 13, "y2019": 13, "y2020": 17}, {"name": "두산동", "y2015": 36, "y2016": 51, "y2017": 55, "y2018": 65, "y2019": 66, "y2020": 86}, {"name": "지산1동", "y2015": 24, "y2016": 38, "y2017": 45, "y2018": 50, "y2019": 54, "y2020": 73}, {"name": "지산2동", "y2015": 11, "y2016": 16, "y2017": 18, "y2018": 19, "y2019": 21, "y2020": 27}, {"name": "범물1동", "y2015": 13, "y2016": 19, "y2017": 20, "y2018": 20, "y2019": 20, "y2020": 21}, {"name": "범물2동", "y2015": 17, "y2016": 24, "y2017": 22, "y2018": 25, "y2019": 25, "y2020": 29}, {"name": "고산1동", "y2015": 40, "y2016": 55, "y2017": 51, "y2018": 56, "y2019": 56, "y2020": 68}, {"name": "고산2동", "y2015": 19, "y2016": 38, "y2017": 41, "y2018": 49, "y2019": 53, "y2020": 76}, {"name": "고산3동", "y2015": 20, "y2016": 23, "y2017": 16, "y2018": 17, "y2019": 19, "y2020": 26}, {"name": "두류3동", "y2015": 12, "y2016": 22, "y2017": 21, "y2018": 24, "y2019": 25, "y2020": 28}, {"name": "본리동", "y2015": 14, "y2016": 19, "y2017": 16, "y2018": 19, "y2019": 24, "y2020": 18}, {"name": "감삼동", "y2015": 35, "y2016": 39, "y2017": 34, "y2018": 36, "y2019": 43, "y2020": 42}, {"name": "죽전동", "y2015": 14, "y2016": 20, "y2017": 20, "y2018": 22, "y2019": 22, "y2020": 21}, {"name": "장기동", "y2015": 7, "y2016": 16, "y2017": 13, "y2018": 12, "y2019": 22, "y2020": 15}, {"name": "이곡1동", "y2015": 18, "y2016": 29, "y2017": 24, "y2018": 27, "y2019": 28, "y2020": 23}, {"name": "신당동", "y2015": 73, "y2016": 93, "y2017": 78, "y2018": 94, "y2019": 97, "y2020": 91}, {"name": "월성2동", "y2015": 7, "y2016": 8, "y2017": 8, "y2018": 6, "y2019": 6, "y2020": 12}, {"name": "상인1동", "y2015": 37, "y2016": 53, "y2017": 43, "y2018": 48, "y2019": 51, "y2020": 41}, {"name": "상인2동", "y2015": 21, "y2016": 33, "y2017": 28, "y2018": 33, "y2019": 37, "y2020": 36}, {"name": "상인3동", "y2015": 11, "y2016": 16, "y2017": 13, "y2018": 14, "y2019": 14, "y2020": 9}, {"name": "도원동", "y2015": 20, "y2016": 32, "y2017": 27, "y2018": 29, "y2019": 30, "y2020": 25}, {"name": "송현1동", "y2015": 17, "y2016": 25, "y2017": 23, "y2018": 30, "y2019": 32, "y2020": 34}, {"name": "송현2동", "y2015": 30, "y2016": 32, "y2017": 30, "y2018": 34, "y2019": 38, "y2020": 35}, {"name": "본동", "y2015": 13, "y2016": 20, "y2017": 19, "y2018": 20, "y2019": 24, "y2020": 30}, {"name": "용산1동", "y2015": 25, "y2016": 30, "y2017": 27, "y2018": 34, "y2019": 37, "y2020": 33}, {"name": "용산2동", "y2015": 8, "y2016": 14, "y2017": 14, "y2018": 16, "y2019": 15, "y2020": 13}, {"name": "이곡2동", "y2015": 9, "y2016": 16, "y2017": 12, "y2018": 14, "y2019": 14, "y2020": 14}, {"name": "성당동", "y2015": 27, "y2016": 38, "y2017": 35, "y2018": 36, "y2019": 38, "y2020": 40}, {"name": "두류1·2동", "y2015": 23, "y2016": 30, "y2017": 29, "y2018": 33, "y2019": 34, "y2020": 37}, {"name": "월성1동", "y2015": 9, "y2016": 20, "y2017": 27, "y2018": 39, "y2019": 38, "y2020": 53}, {"name": "진천동", "y2015": 40, "y2016": 65, "y2017": 71, "y2018": 83, "y2019": 84, "y2020": 96}, {"name": "유천동", "y2015": 7, "y2016": 12, "y2017": 19, "y2018": 26, "y2019": 26, "y2020": 34}, {"name": "화원읍", "y2015": 22, "y2016": 36, "y2017": 32, "y2018": 41, "y2019": 40, "y2020": 58}, {"name": "논공읍", "y2015": 12, "y2016": 15, "y2017": 15, "y2018": 16, "y2019": 20, "y2020": 26}, {"name": "다사읍", "y2015": 30, "y2016": 54, "y2017": 62, "y2018": 77, "y2019": 82, "y2020": 125}, {"name": "유가읍", "y2015": 6, "y2016": 18, "y2017": 29, "y2018": 36, "y2019": 36, "y2020": 49}, {"name": "옥포읍", "y2015": 5, "y2016": 12, "y2017": 12, "y2018": 13, "y2019": 14, "y2020": 17}, {"name": "현풍읍", "y2015": 16, "y2016": 32, "y2017": 37, "y2018": 50, "y2019": 50, "y2020": 68}, {"name": "가창면", "y2015": 13, "y2016": 26, "y2017": 25, "y2018": 28, "y2019": 28, "y2020": 38}, {"name": "하빈면", "y2015": 5, "y2016": 9, "y2017": 9, "y2018": 11, "y2019": 11, "y2020": 11}, {"name": "구지면", "y2015": 8, "y2016": 14, "y2017": 22, "y2018": 25, "y2019": 25, "y2020": 38}];
+
+/* ===================== TIME SERIES DASHBOARD ===================== */
+function renderTimeseries(){
+  const filterbar = document.getElementById('filterbar');
+  const kpis = document.getElementById('kpis');
+  const panels = document.getElementById('panels');
+
+  const yearSel = document.createElement('select');
+  [2015,2016,2017,2018,2019,2020].forEach(y=>yearSel.innerHTML+=`<option ${y===2020?'selected':''}>${y}</option>`);
+  const sortSel = document.createElement('select');
+  sortSel.innerHTML = '<option value="count">점포수</option><option value="delta">증감수(2015대비)</option>';
+  const topSel = document.createElement('select');
+  [10,20,142].forEach(n=>topSel.innerHTML+=`<option value="${n}">상위 ${n===142?'전체':n+'개'}</option>`);
+  const dongOptions2 = ['전체', ...DAEGU.map(d=>d.name).slice().sort((a,b)=>a.localeCompare(b,'ko'))];
+  const dongSel = document.createElement('select');
+  dongSel.innerHTML = dongOptions2.map(d=>`<option value="${d}">${d}</option>`).join('');
+  const reset = document.createElement('button'); reset.className='btn'; reset.textContent='초기화';
+  const csv = document.createElement('button'); csv.className='btn primary'; csv.textContent='CSV 저장';
+
+  filterbar.appendChild(field('분석 기준 연도','')).appendChild(yearSel);
+  filterbar.appendChild(field('순위 기준','')).appendChild(sortSel);
+  filterbar.appendChild(field('상위 표시','')).appendChild(topSel);
+  const fsearch=field('행정동 선택(선택 시 전체 차트에 적용)',''); fsearch.className='field grow'; fsearch.appendChild(dongSel);
+  filterbar.appendChild(fsearch);
+  const btnrow=document.createElement('div'); btnrow.className='btnrow'; btnrow.append(reset,csv);
+  filterbar.appendChild(btnrow);
+
+  const years=[2015,2016,2017,2018,2019,2020];
+  function draw(){
+    const y = Number(yearSel.value);
+    const dongFilter = dongSel.value;
+    let list = DAEGU.filter(d=>dongFilter==='전체' || d.name===dongFilter);
+    const field_ = 'y'+y;
+    const base = list.reduce((s,d)=>s+d.y2015,0);
+    const sumY = list.reduce((s,d)=>s+d[field_],0);
+    const delta = sumY-base;
+    const pct = base? (delta/base*100):0;
+    const inc = list.filter(d=>d[field_]>d.y2015).length;
+    const dec = list.filter(d=>d[field_]<d.y2015).length;
+
+    kpis.innerHTML='';
+    kpi(kpis, fmt(list.length)+'개', '조회 행정구역' + (dongFilter!=='전체'?' (선택 적용)':''));
+    kpi(kpis, fmt(sumY)+'개', y+'년 점포수 합계');
+    kpi(kpis, (delta>=0?'+':'')+fmt(delta)+'개', '2015년 대비 순증감', delta>=0?'good':'bad');
+    kpi(kpis, (pct>=0?'+':'')+pct.toFixed(1)+'%', '2015년 대비 증감률', pct>=0?'good':'bad');
+    kpi(kpis, inc+' / '+dec, '증가 / 감소 행정구역(2015 대비)');
+
+    panels.innerHTML='';
+    const p1 = panel(panels,{title:'연도별 커피전문점 총수 추이', sub:'연도별 점포 수 추이를 비교합니다. 행정동을 선택하면 해당 행정구역만 집계합니다.', full:true});
+    lineChart(p1, years.map(yy=>[yy+'', list.reduce((s,d)=>s+d['y'+yy],0)]), {w:1040,h:230});
+
+    const g2=document.createElement('div'); g2.className='grid2'; panels.appendChild(g2);
+    const c1=document.createElement('div'); const c2=document.createElement('div'); g2.append(c1,c2);
+    const sortField = sortSel.value;
+    let ranked = list.map(d=>({name:d.name, val: sortField==='count'? d[field_] : d[field_]-d.y2015}));
+    ranked.sort((a,b)=>b.val-a.val);
+    const topN = Number(topSel.value);
+    const p2 = panel(c1,{title:'행정구역별 '+(sortField==='count'?'점포수':'증감수')+' 순위', sub:y+'년 기준'});
+    hBarChart(p2, ranked.slice(0,topN).map(d=>[d.name,d.val, d.val<0?PAL.red:PAL.blue]), {w:500});
+
+    const p3 = panel(c2,{title:'연도별 증감수', sub:'이전 연도 대비 점포수 증감입니다. 감소 연도는 붉은색으로 표시합니다.'});
+    const yoy = years.map((yy,i)=>{
+      if(i===0) return null;
+      const cur=list.reduce((s,d)=>s+d['y'+yy],0), prev=list.reduce((s,d)=>s+d['y'+years[i-1]],0);
+      return [yy+'', cur-prev];
+    }).filter(Boolean);
+    vBarChart(p3, yoy, {w:500,h:200});
+
+    const p4 = panel(panels,{title:'상위 행정구역 시계열 히트맵', sub:'선택 연도 점포수 상위 행정구역의 6개 연도별 점포수를 색상 농도로 보여줍니다.', full:true});
+    const heatRows = ranked.slice(0, Math.min(topN,20)).map(r=>{
+      const d = list.find(x=>x.name===r.name);
+      const v={}; years.forEach(yy=>v[yy]=d['y'+yy]);
+      return {name:d.name, v};
+    });
+    heatmapTable(p4, heatRows, years, {colLabel:yy=>yy});
+  }
+  [yearSel,sortSel,topSel,dongSel].forEach(el=>el.addEventListener('change',draw));
+  reset.addEventListener('click',()=>{ yearSel.value='2020'; sortSel.value='count'; topSel.value='10'; dongSel.value='전체'; draw(); });
+  csv.addEventListener('click',()=>{
+    const rows=[['행정동','2015','2016','2017','2018','2019','2020']];
+    DAEGU.forEach(d=>rows.push([d.name,d.y2015,d.y2016,d.y2017,d.y2018,d.y2019,d.y2020]));
+    downloadCsv('대구_커피전문점_연도별.csv', rows);
+  });
+  draw();
+}
+renderTimeseries();
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', ()=>setTimeout(renderTimeseries,0));
+</script>
+</body>
+</html>

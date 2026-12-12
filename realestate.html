@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>부동산 거래 분석 | 터전 공인중개사</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f7f8fa; --surface:#ffffff; --surface2:#f1f3f6; --text:#15181e; --text2:#666b76;
+  --line:#e4e7ec; --navy:#15294d; --navy2:#1d3a68;
+  --blue:#257de0; --orange:#f47230; --aqua:#00b894; --yellow:#f2a600; --violet:#6a4ce2; --green:#0aac23; --red:#dc3c3d;
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#0b0d10; --surface:#15171b; --surface2:#1b1e23; --text:#eceef1; --text2:#9199a6;
+    --line:#2a2d33; --navy:#0e1b30; --navy2:#16294a;
+    --blue:#338ced; --orange:#e76624; --aqua:#00a888; --yellow:#d28e05; --violet:#9887ef; --green:#19c23a; --red:#eb6263;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0b0d10; --surface:#15171b; --surface2:#1b1e23; --text:#eceef1; --text2:#9199a6;
+  --line:#2a2d33; --navy:#0e1b30; --navy2:#16294a;
+  --blue:#338ced; --orange:#e76624; --aqua:#00a888; --yellow:#d28e05; --violet:#9887ef; --green:#19c23a; --red:#eb6263;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{
+  margin:0; color:var(--text);
+  font-family:"Pretendard Variable","Noto Sans KR",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));
+  line-height:1.5;
+}
+h1,h2,h3{font-family:"Space Grotesk","Noto Sans KR",sans-serif; text-wrap:balance; letter-spacing:-0.01em; margin:0}
+a{color:inherit}
+.wrap{max-width:1180px; margin:0 auto}
+
+header.site{
+  position:sticky; top:0; z-index:20;
+  background:var(--navy); color:#fff; border-bottom:1px solid rgba(255,255,255,.08);
+}
+header.site .bar{display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.85rem 0; max-width:1180px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px));}
+.brand{display:flex; align-items:center; gap:.5rem; font-weight:700; font-size:1.02rem; text-decoration:none; color:#fff; white-space:nowrap}
+.brand .mark{width:26px; height:26px; border-radius:7px; background:linear-gradient(135deg,var(--blue),var(--aqua)); display:flex; align-items:center; justify-content:center; font-size:14px; flex:none}
+.sitenav{display:flex; gap:.2rem; overflow-x:auto}
+.sitenav a{font-size:.84rem; color:rgba(255,255,255,.75); text-decoration:none; padding:.5rem .8rem; border-radius:8px; white-space:nowrap}
+.sitenav a:hover, .sitenav a.active{color:#fff; background:rgba(255,255,255,.1)}
+
+.dash-head{background:linear-gradient(170deg,var(--navy),var(--navy2)); color:#fff; padding-block:2.2rem 1.8rem}
+.dash-head .inner{max-width:1180px; margin:0 auto}
+.dash-head .eyebrow{font-size:.74rem; letter-spacing:.1em; text-transform:uppercase; color:rgba(255,255,255,.6); margin-bottom:.5rem}
+.dash-head h1{font-size:clamp(1.4rem,3vw,1.9rem); margin-bottom:.4rem}
+.dash-head p{color:rgba(255,255,255,.75); font-size:.88rem; max-width:62ch; margin:0}
+.dash-body{padding-block:1.6rem 3rem}
+.filterbar{
+  display:flex; flex-wrap:wrap; gap:.7rem; align-items:end; background:var(--surface); border:1px solid var(--line);
+  border-radius:var(--radius); padding:1rem 1.1rem; margin-bottom:1.4rem;
+}
+.field{display:flex; flex-direction:column; gap:.3rem; min-width:0}
+.field label{font-size:.72rem; color:var(--text2); font-weight:600}
+.field select, .field input{
+  font-size:.85rem; padding:.5rem .6rem; border-radius:8px; border:1px solid var(--line);
+  background:var(--surface2); color:var(--text); min-width:120px;
+}
+.field input{min-width:180px}
+.field.grow{flex:1 1 220px}
+.btnrow{display:flex; gap:.5rem; margin-left:auto}
+button.btn{
+  font-size:.84rem; padding:.55rem .9rem; border-radius:8px; border:1px solid var(--line);
+  background:var(--surface2); color:var(--text); cursor:pointer; font-weight:600;
+}
+button.btn.primary{background:var(--blue); border-color:var(--blue); color:#fff}
+button.btn:hover{filter:brightness(1.06)}
+.kpis{display:grid; grid-template-columns:repeat(5,1fr); gap:.8rem; margin-bottom:1.5rem}
+.kpi{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:.9rem 1rem; min-width:0}
+.kpi .v{font-size:1.5rem; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap}
+.kpi .v.good{color:var(--green)} .kpi .v.bad{color:var(--red)}
+.kpi .l{font-size:.74rem; color:var(--text2); margin-top:.2rem}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:1rem}
+.panel{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1rem 1.2rem .8rem; margin-bottom:1rem; min-width:0}
+.panel h3{font-size:.92rem; margin-bottom:.15rem}
+.panel .sub{font-size:.78rem; color:var(--text2); margin-bottom:.5rem}
+.panel.full{grid-column:1/-1}
+table{width:100%; border-collapse:collapse; font-size:.8rem}
+th,td{text-align:left; padding:.4rem .55rem; border-bottom:1px solid var(--line)}
+th{color:var(--text2); font-weight:600; font-size:.73rem; text-transform:uppercase; letter-spacing:.02em}
+td.num, th.num{text-align:right; font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}
+.legend{display:flex; gap:1rem; flex-wrap:wrap; font-size:.76rem; color:var(--text2); margin-top:.6rem}
+.legend .dot{display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:.35rem; vertical-align:middle}
+.panel .body{position:relative}
+.chart-tip{
+  position:absolute; pointer-events:none; opacity:0; transition:opacity .08s ease;
+  background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:.45rem .65rem;
+  font-size:.74rem; line-height:1.45; box-shadow:0 10px 26px -14px rgba(0,0,0,.4); z-index:6; white-space:nowrap;
+}
+.chart-tip b{font-variant-numeric:tabular-nums}
+svg .hit{cursor:pointer}
+footer.site{border-top:1px solid var(--line); padding-block:1.6rem; color:var(--text2); font-size:.78rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:.5rem}
+@media (max-width:860px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="bar">
+    <a href="index.html" class="brand"><span class="mark">터</span>터전 공인중개사</a>
+    <nav class="sitenav">
+      <a href="index.html">홈</a>
+      <a href="realestate.html" class="active">부동산 거래 분석</a>
+      <a href="store.html">상권·점포 분석</a>
+      <a href="timeseries.html">시계열 분석</a>
+    </nav>
+  </div>
+</header>
+
+<div class="dash-head">
+  <div class="inner wrap">
+    <p class="eyebrow">TERJEON REALTY · DATA INSIGHT</p>
+    <h1>강동구 부동산 실거래 분석</h1>
+    <p>터전 공인중개사 | 2025년 1~12월 · 행정동별 거래량과 매매·전세·월세 구성을 비교합니다. 데이터 기준: 국토교통부 실거래가 공개자료(2025.01–12).</p>
+  </div>
+</div>
+<div class="wrap dash-body">
+  <div class="filterbar" id="filterbar"></div>
+  <div class="kpis" id="kpis"></div>
+  <div id="panels"></div>
+</div>
+<footer class="site wrap">
+  <span>© 2026 터전 공인중개사. GIS부동산빅데이터실무 13주차 실습 결과물.</span>
+  <span>QGIS 3.40.1 공간분석 · AI(Claude) 데이터 정리 및 시각화</span>
+</footer>
+
+<script>
+/* ===================== shared utilities ===================== */
+function isDark(){
+  const t = document.documentElement.getAttribute('data-theme');
+  if(t==='dark') return true;
+  if(t==='light') return false;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+const PAL = {blue:'#257de0',orange:'#f47230',aqua:'#00b894',yellow:'#f2a600',magenta:'#ee7fac',green:'#0aac23',violet:'#6a4ce2',red:'#dc3c3d'};
+function ink(){return isDark()?'#eceef1':'#15181e'}
+function ink2(){return isDark()?'#9199a6':'#666b76'}
+function gridc(){return isDark()?'#2a2d33':'#e4e7ec'}
+function fmt(n){ return n==null? '–' : Number(n).toLocaleString('ko-KR') }
+function svgEl(tag,attrs){ const el=document.createElementNS('http://www.w3.org/2000/svg',tag); for(const k in attrs) el.setAttribute(k,attrs[k]); return el; }
+function chartTip(container){ const t=document.createElement('div'); t.className='chart-tip'; container.appendChild(t); return t; }
+function placeTip(container,t,x,y,html){
+  t.innerHTML = html;
+  const cw = container.clientWidth || 600;
+  let left = x+14; if(left+170>cw) left = x-170-14; if(left<0) left=4;
+  t.style.left = left+'px'; t.style.top = Math.max(y-14,0)+'px'; t.style.opacity='1';
+}
+function hideTip(t){ t.style.opacity='0'; }
+
+function lineChart(container, series, opts={}){
+  container.innerHTML='';
+  const W=opts.w||720,H=opts.h||220,padL=48,padR=16,padT=8,padB=22;
+  const plotW=W-padL-padR, plotH=H-padT-padB;
+  const vals = series.map(d=>d[1]);
+  const maxV = Math.max(...vals)*1.12, minV = Math.min(0,Math.min(...vals));
+  const svg = svgEl('svg',{viewBox:`0 0 ${W} ${H}`, width:'100%', height:'auto'});
+  for(let i=0;i<=4;i++){
+    const y = padT + plotH - (plotH*i/4);
+    svg.appendChild(svgEl('line',{x1:padL,x2:W-padR,y1:y,y2:y,stroke:gridc(),'stroke-width':1}));
+    const lbl=svgEl('text',{x:padL-8,y:y+3,'text-anchor':'end','font-size':9,fill:ink2()});
+    lbl.textContent = Math.round(maxV*i/4).toLocaleString(); svg.appendChild(lbl);
+  }
+  const x = i => padL + (series.length<=1?0:(plotW*i/(series.length-1)));
+  const y = v => padT + plotH - ((v-minV)/(maxV-minV||1))*plotH;
+  let d=''; series.forEach((pt,i)=>{ d += (i===0?'M':'L')+x(i)+','+y(pt[1])+' '; });
+  const areaId = 'area'+Math.random().toString(36).slice(2);
+  const defs = svgEl('defs',{});
+  const grad = svgEl('linearGradient',{id:areaId,x1:0,y1:0,x2:0,y2:1});
+  grad.appendChild(svgEl('stop',{offset:'0%','stop-color':PAL.blue,'stop-opacity':0.25}));
+  grad.appendChild(svgEl('stop',{offset:'100%','stop-color':PAL.blue,'stop-opacity':0}));
+  defs.appendChild(grad); svg.appendChild(defs);
+  let areaD = d.trim() + ` L${x(series.length-1)},${padT+plotH} L${x(0)},${padT+plotH} Z`;
+  svg.appendChild(svgEl('path',{d:areaD, fill:`url(#${areaId})`, stroke:'none'}));
+  svg.appendChild(svgEl('path',{d:d.trim(), fill:'none', stroke:PAL.blue,'stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round'}));
+  series.forEach((pt,i)=>{
+    svg.appendChild(svgEl('circle',{cx:x(i),cy:y(pt[1]),r:3,fill:PAL.blue}));
+    const t = svgEl('text',{x:x(i),y:H-8,'text-anchor':'middle','font-size':9,fill:ink2()}); t.textContent=pt[0]; svg.appendChild(t);
+    const vl = svgEl('text',{x:x(i),y:y(pt[1])-8,'text-anchor':'middle','font-size':8.5,fill:ink2()}); vl.textContent=fmt(pt[1]); svg.appendChild(vl);
+  });
+  const cross = svgEl('line',{x1:0,x2:0,y1:padT,y2:padT+plotH,stroke:gridc(),'stroke-width':1,opacity:0});
+  svg.appendChild(cross);
+  const hoverDot = svgEl('circle',{r:5.5,fill:PAL.blue,stroke:isDark()?'#15171b':'#fff','stroke-width':2,opacity:0});
+  svg.appendChild(hoverDot);
+  const tip = chartTip(container);
+  series.forEach((pt,i)=>{
+    const hit = svgEl('circle',{class:'hit',cx:x(i),cy:y(pt[1]),r:11,fill:'transparent'});
+    hit.addEventListener('mouseenter',()=>{
+      cross.setAttribute('x1',x(i)); cross.setAttribute('x2',x(i)); cross.setAttribute('opacity',0.6);
+      hoverDot.setAttribute('cx',x(i)); hoverDot.setAttribute('cy',y(pt[1])); hoverDot.setAttribute('opacity',1);
+      const r = hit.getBoundingClientRect(), cr = container.getBoundingClientRect();
+      placeTip(container, tip, r.left-cr.left+r.width/2, r.top-cr.top, `<b>${pt[0]}</b><br>${fmt(pt[1])}`);
+    });
+    hit.addEventListener('mouseleave',()=>{ cross.setAttribute('opacity',0); hoverDot.setAttribute('opacity',0); hideTip(tip); });
+    svg.appendChild(hit);
+  });
+  container.appendChild(svg);
+}
+
+function hBarChart(container, data, opts={}){
+  container.innerHTML='';
+  const rowH = opts.rowH||22, padL=opts.padL||88, padR=48, padT=3;
+  const W = opts.w||560, H = padT + data.length*rowH + 3;
+  const plotW = W-padL-padR;
+  const maxV = Math.max(...data.map(d=>d[1]),1);
+  const svg = svgEl('svg',{viewBox:`0 0 ${W} ${H}`, width:'100%', height:'auto'});
+  const tip = chartTip(container);
+  data.forEach((d,i)=>{
+    const y = padT + i*rowH;
+    const w = (d[1]/maxV)*plotW;
+    const bar = svgEl('rect',{class:'hit',x:padL,y:y+3,width:Math.max(w,2),height:rowH-8,rx:4,fill:d[2]||PAL.blue});
+    bar.addEventListener('mouseenter',()=>{
+      bar.setAttribute('opacity',0.78);
+      const r = bar.getBoundingClientRect(), cr = container.getBoundingClientRect();
+      placeTip(container, tip, r.right-cr.left, r.top-cr.top, `<b>${d[0]}</b><br>${fmt(d[1])}`);
+    });
+    bar.addEventListener('mouseleave',()=>{ bar.setAttribute('opacity',1); hideTip(tip); });
+    svg.appendChild(bar);
+    const lbl = svgEl('text',{x:padL-6,y:y+rowH/2+3,'text-anchor':'end','font-size':10.5,fill:ink()}); lbl.textContent=d[0]; svg.appendChild(lbl);
+    const vl = svgEl('text',{x:padL+w+6,y:y+rowH/2+3,'font-size':10,fill:ink2()}); vl.textContent=fmt(d[1]); svg.appendChild(vl);
+  });
+  container.appendChild(svg);
+}
+
+function vBarChart(container, data, opts={}){
+  container.innerHTML='';
+  const W=opts.w||560,H=opts.h||200,padL=42,padR=14,padT=12,padB=28;
+  const plotW=W-padL-padR, plotH=H-padT-padB;
+  const vals=data.map(d=>d[1]);
+  const maxV=Math.max(...vals,0), minV=Math.min(...vals,0);
+  const span = (maxV-minV)||1;
+  const zero = padT + plotH - ((0-minV)/span)*plotH;
+  const svg = svgEl('svg',{viewBox:`0 0 ${W} ${H}`, width:'100%', height:'auto'});
+  svg.appendChild(svgEl('line',{x1:padL,x2:W-padR,y1:zero,y2:zero,stroke:gridc(),'stroke-width':1}));
+  const bw = plotW/data.length;
+  const tip = chartTip(container);
+  data.forEach((d,i)=>{
+    const x = padL + i*bw + bw*0.2, w=bw*0.6;
+    const yTop = padT + plotH - ((Math.max(d[1],0)-minV)/span)*plotH;
+    const yBot = padT + plotH - ((Math.min(d[1],0)-minV)/span)*plotH;
+    const h = Math.max(Math.abs(yBot-yTop),1);
+    const color = opts.single || (d[1]>=0?PAL.green:PAL.red);
+    const bar = svgEl('rect',{class:'hit',x,y:Math.min(yTop,yBot),width:w,height:h,rx:3,fill:color});
+    bar.addEventListener('mouseenter',()=>{
+      bar.setAttribute('opacity',0.78);
+      const r = bar.getBoundingClientRect(), cr = container.getBoundingClientRect();
+      placeTip(container, tip, r.left-cr.left+r.width/2, r.top-cr.top, `<b>${d[0]}</b><br>${(d[1]>0?'+':'')+fmt(d[1])}`);
+    });
+    bar.addEventListener('mouseleave',()=>{ bar.setAttribute('opacity',1); hideTip(tip); });
+    svg.appendChild(bar);
+    const lv = svgEl('text',{x:x+w/2,y:(d[1]>=0?yTop-5:yBot+16),'text-anchor':'middle','font-size':9.5,fill:ink2()});
+    lv.textContent=(d[1]>0?'+':'')+fmt(d[1]); svg.appendChild(lv);
+    const t = svgEl('text',{x:x+w/2,y:H-6,'text-anchor':'middle','font-size':9.5,fill:ink2()}); t.textContent=d[0]; svg.appendChild(t);
+  });
+  container.appendChild(svg);
+}
+
+function field(labelText, innerHTML){
+  const d = document.createElement('div'); d.className='field'; d.innerHTML = `<label>${labelText}</label>${innerHTML}`; return d;
+}
+function kpi(container, value, label, cls){
+  const d=document.createElement('div'); d.className='kpi';
+  d.innerHTML = `<div class="v ${cls||''}">${value}</div><div class="l">${label}</div>`;
+  container.appendChild(d);
+}
+function panel(container, {title,sub,full}){
+  const d=document.createElement('div'); d.className='panel'+(full?' full':'');
+  d.innerHTML = `<h3>${title}</h3>${sub?`<div class="sub">${sub}</div>`:''}<div class="body"></div>`;
+  container.appendChild(d);
+  return d.querySelector('.body');
+}
+function downloadCsv(filename, rows){
+  const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  const blob = new Blob(['﻿'+csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 2000);
+}
+
+/* ===================== DATA ===================== */
+const GANGDONG = {"months": ["202501", "202502", "202503", "202504", "202505", "202506", "202507", "202508", "202509", "202510", "202511", "202512"], "dongs": [{"dong": "기타", "total": 6623, "trade_mix": {"매매": 137, "전세": 1382, "월세": 5104}, "avg_sale_price": 187086.0, "sale_count": 137, "series": {"202501": {"count": 466, "avg_price": 7398.6, "매매": 4, "전세": 90, "월세": 372}, "202502": {"count": 594, "avg_price": 8160.2, "매매": 6, "전세": 137, "월세": 451}, "202503": {"count": 688, "avg_price": 9429.7, "매매": 16, "전세": 157, "월세": 515}, "202504": {"count": 645, "avg_price": 8304.0, "매매": 8, "전세": 141, "월세": 496}, "202505": {"count": 627, "avg_price": 9727.3, "매매": 11, "전세": 149, "월세": 467}, "202506": {"count": 556, "avg_price": 9012.0, "매매": 10, "전세": 117, "월세": 429}, "202507": {"count": 561, "avg_price": 9846.4, "매매": 12, "전세": 117, "월세": 432}, "202508": {"count": 509, "avg_price": 12870.3, "매매": 13, "전세": 100, "월세": 396}, "202509": {"count": 509, "avg_price": 10497.8, "매매": 14, "전세": 98, "월세": 397}, "202510": {"count": 513, "avg_price": 10009.2, "매매": 13, "전세": 87, "월세": 413}, "202511": {"count": 497, "avg_price": 13518.4, "매매": 16, "전세": 104, "월세": 377}, "202512": {"count": 458, "avg_price": 11533.3, "매매": 14, "전세": 85, "월세": 359}}}, {"dong": "천호동", "total": 6602, "trade_mix": {"매매": 1434, "전세": 1829, "월세": 3339}, "avg_sale_price": 55005.8, "sale_count": 1434, "series": {"202501": {"count": 459, "avg_price": 27463.9, "매매": 100, "전세": 172, "월세": 187}, "202502": {"count": 563, "avg_price": 21429.0, "매매": 94, "전세": 153, "월세": 316}, "202503": {"count": 599, "avg_price": 25961.4, "매매": 130, "전세": 180, "월세": 289}, "202504": {"count": 588, "avg_price": 26181.9, "매매": 189, "전세": 153, "월세": 246}, "202505": {"count": 529, "avg_price": 27652.5, "매매": 110, "전세": 144, "월세": 275}, "202506": {"count": 629, "avg_price": 30811.3, "매매": 178, "전세": 146, "월세": 305}, "202507": {"count": 562, "avg_price": 26275.7, "매매": 90, "전세": 167, "월세": 305}, "202508": {"count": 515, "avg_price": 22737.6, "매매": 85, "전세": 145, "월세": 285}, "202509": {"count": 561, "avg_price": 31012.6, "매매": 143, "전세": 138, "월세": 280}, "202510": {"count": 564, "avg_price": 32347.7, "매매": 147, "전세": 154, "월세": 263}, "202511": {"count": 465, "avg_price": 24312.9, "매매": 79, "전세": 140, "월세": 246}, "202512": {"count": 568, "avg_price": 22193.7, "매매": 89, "전세": 137, "월세": 342}}}, {"dong": "강일동", "total": 4761, "trade_mix": {"매매": 287, "전세": 2248, "월세": 2225}, "avg_sale_price": 83751.3, "sale_count": 287, "series": {"202501": {"count": 237, "avg_price": 26755.9, "매매": 11, "전세": 162, "월세": 64}, "202502": {"count": 1424, "avg_price": 17779.1, "매매": 21, "전세": 688, "월세": 715}, "202503": {"count": 499, "avg_price": 20808.2, "매매": 23, "전세": 296, "월세": 180}, "202504": {"count": 268, "avg_price": 23959.4, "매매": 18, "전세": 128, "월세": 122}, "202505": {"count": 418, "avg_price": 15809.1, "매매": 12, "전세": 193, "월세": 213}, "202506": {"count": 418, "avg_price": 21632.4, "매매": 44, "전세": 177, "월세": 197}, "202507": {"count": 216, "avg_price": 20768.6, "매매": 18, "전세": 77, "월세": 121}, "202508": {"count": 273, "avg_price": 23476.9, "매매": 24, "전세": 112, "월세": 137}, "202509": {"count": 264, "avg_price": 29838.4, "매매": 30, "전세": 115, "월세": 119}, "202510": {"count": 255, "avg_price": 38780.6, "매매": 56, "전세": 73, "월세": 126}, "202511": {"count": 238, "avg_price": 29977.3, "매매": 13, "전세": 123, "월세": 102}, "202512": {"count": 251, "avg_price": 27845.3, "매매": 17, "전세": 104, "월세": 129}}}, {"dong": "암사동", "total": 4163, "trade_mix": {"매매": 1146, "전세": 1672, "월세": 1345}, "avg_sale_price": 105369.3, "sale_count": 1146, "series": {"202501": {"count": 287, "avg_price": 44382.2, "매매": 70, "전세": 135, "월세": 82}, "202502": {"count": 405, "avg_price": 47224.8, "매매": 90, "전세": 192, "월세": 123}, "202503": {"count": 450, "avg_price": 59469.5, "매매": 148, "전세": 186, "월세": 116}, "202504": {"count": 334, "avg_price": 43680.2, "매매": 64, "전세": 147, "월세": 123}, "202505": {"count": 351, "avg_price": 56083.1, "매매": 119, "전세": 121, "월세": 111}, "202506": {"count": 429, "avg_price": 69352.5, "매매": 178, "전세": 146, "월세": 105}, "202507": {"count": 327, "avg_price": 43218.0, "매매": 60, "전세": 145, "월세": 122}, "202508": {"count": 270, "avg_price": 48479.7, "매매": 76, "전세": 96, "월세": 98}, "202509": {"count": 358, "avg_price": 69942.9, "매매": 139, "전세": 116, "월세": 103}, "202510": {"count": 369, "avg_price": 53578.6, "매매": 101, "전세": 138, "월세": 130}, "202511": {"count": 288, "avg_price": 41118.6, "매매": 33, "전세": 136, "월세": 119}, "202512": {"count": 295, "avg_price": 47021.6, "매매": 68, "전세": 114, "월세": 113}}}, {"dong": "길동", "total": 4125, "trade_mix": {"매매": 812, "전세": 893, "월세": 2420}, "avg_sale_price": 66655.9, "sale_count": 812, "series": {"202501": {"count": 249, "avg_price": 20855.8, "매매": 30, "전세": 74, "월세": 145}, "202502": {"count": 668, "avg_price": 14131.2, "매매": 56, "전세": 92, "월세": 520}, "202503": {"count": 413, "avg_price": 25406.3, "매매": 81, "전세": 111, "월세": 221}, "202504": {"count": 333, "avg_price": 20049.9, "매매": 46, "전세": 67, "월세": 220}, "202505": {"count": 251, "avg_price": 26051.3, "매매": 50, "전세": 71, "월세": 130}, "202506": {"count": 351, "avg_price": 33725.6, "매매": 107, "전세": 70, "월세": 174}, "202507": {"count": 259, "avg_price": 21816.9, "매매": 52, "전세": 54, "월세": 153}, "202508": {"count": 304, "avg_price": 27103.3, "매매": 73, "전세": 67, "월세": 164}, "202509": {"count": 324, "avg_price": 34792.4, "매매": 102, "전세": 75, "월세": 147}, "202510": {"count": 379, "avg_price": 26933.3, "매매": 100, "전세": 64, "월세": 215}, "202511": {"count": 292, "avg_price": 27913.9, "매매": 61, "전세": 69, "월세": 162}, "202512": {"count": 302, "avg_price": 21111.8, "매매": 54, "전세": 79, "월세": 169}}}, {"dong": "성내동", "total": 4121, "trade_mix": {"매매": 756, "전세": 1221, "월세": 2144}, "avg_sale_price": 64912.1, "sale_count": 756, "series": {"202501": {"count": 285, "avg_price": 26537.8, "매매": 39, "전세": 102, "월세": 144}, "202502": {"count": 337, "avg_price": 28205.8, "매매": 60, "전세": 122, "월세": 155}, "202503": {"count": 345, "avg_price": 30935.5, "매매": 71, "전세": 106, "월세": 168}, "202504": {"count": 303, "avg_price": 28987.8, "매매": 48, "전세": 104, "월세": 151}, "202505": {"count": 307, "avg_price": 27887.6, "매매": 55, "전세": 98, "월세": 154}, "202506": {"count": 391, "avg_price": 33107.2, "매매": 89, "전세": 111, "월세": 191}, "202507": {"count": 371, "avg_price": 25480.6, "매매": 39, "전세": 133, "월세": 199}, "202508": {"count": 377, "avg_price": 27256.3, "매매": 59, "전세": 112, "월세": 206}, "202509": {"count": 404, "avg_price": 37580.9, "매매": 104, "전세": 114, "월세": 186}, "202510": {"count": 387, "avg_price": 27116.2, "매매": 77, "전세": 75, "월세": 235}, "202511": {"count": 292, "avg_price": 24808.6, "매매": 50, "전세": 71, "월세": 171}, "202512": {"count": 322, "avg_price": 25655.9, "매매": 65, "전세": 73, "월세": 184}}}, {"dong": "상일동", "total": 4043, "trade_mix": {"매매": 903, "전세": 1619, "월세": 1521}, "avg_sale_price": 150773.6, "sale_count": 903, "series": {"202501": {"count": 226, "avg_price": 57731.7, "매매": 35, "전세": 111, "월세": 80}, "202502": {"count": 309, "avg_price": 67238.5, "매매": 76, "전세": 145, "월세": 88}, "202503": {"count": 745, "avg_price": 39819.7, "매매": 93, "전세": 427, "월세": 225}, "202504": {"count": 308, "avg_price": 45783.4, "매매": 41, "전세": 111, "월세": 156}, "202505": {"count": 296, "avg_price": 78259.3, "매매": 104, "전세": 95, "월세": 97}, "202506": {"count": 385, "avg_price": 96519.3, "매매": 191, "전세": 92, "월세": 102}, "202507": {"count": 207, "avg_price": 54527.5, "매매": 19, "전세": 109, "월세": 79}, "202508": {"count": 199, "avg_price": 70778.6, "매매": 55, "전세": 77, "월세": 67}, "202509": {"count": 562, "avg_price": 64233.0, "매매": 170, "전세": 78, "월세": 314}, "202510": {"count": 309, "avg_price": 74354.2, "매매": 86, "전세": 104, "월세": 119}, "202511": {"count": 217, "avg_price": 65913.3, "매매": 12, "전세": 139, "월세": 66}, "202512": {"count": 280, "avg_price": 56393.5, "매매": 21, "전세": 131, "월세": 128}}}, {"dong": "고덕동", "total": 3907, "trade_mix": {"매매": 1024, "전세": 1874, "월세": 1009}, "avg_sale_price": 144980.6, "sale_count": 1024, "series": {"202501": {"count": 240, "avg_price": 65614.3, "매매": 50, "전세": 128, "월세": 62}, "202502": {"count": 412, "avg_price": 69991.6, "매매": 109, "전세": 179, "월세": 124}, "202503": {"count": 364, "avg_price": 81285.8, "매매": 121, "전세": 169, "월세": 74}, "202504": {"count": 278, "avg_price": 65182.5, "매매": 59, "전세": 160, "월세": 59}, "202505": {"count": 357, "avg_price": 85193.3, "매매": 136, "전세": 148, "월세": 73}, "202506": {"count": 370, "avg_price": 103873.1, "매매": 183, "전세": 128, "월세": 59}, "202507": {"count": 195, "avg_price": 62126.8, "매매": 33, "전세": 93, "월세": 69}, "202508": {"count": 279, "avg_price": 74810.7, "매매": 60, "전세": 142, "월세": 77}, "202509": {"count": 411, "avg_price": 98035.3, "매매": 157, "전세": 183, "월세": 71}, "202510": {"count": 348, "avg_price": 81511.9, "매매": 75, "전세": 194, "월세": 79}, "202511": {"count": 337, "avg_price": 60021.7, "매매": 9, "전세": 222, "월세": 106}, "202512": {"count": 316, "avg_price": 50271.0, "매매": 32, "전세": 128, "월세": 156}}}, {"dong": "명일동", "total": 3444, "trade_mix": {"매매": 867, "전세": 1567, "월세": 1010}, "avg_sale_price": 124622.0, "sale_count": 867, "series": {"202501": {"count": 206, "avg_price": 39920.6, "매매": 28, "전세": 103, "월세": 75}, "202502": {"count": 269, "avg_price": 53685.8, "매매": 69, "전세": 129, "월세": 71}, "202503": {"count": 345, "avg_price": 66235.0, "매매": 132, "전세": 135, "월세": 78}, "202504": {"count": 303, "avg_price": 52054.1, "매매": 71, "전세": 148, "월세": 84}, "202505": {"count": 352, "avg_price": 63625.4, "매매": 108, "전세": 162, "월세": 82}, "202506": {"count": 410, "avg_price": 69463.6, "매매": 142, "전세": 155, "월세": 113}, "202507": {"count": 286, "avg_price": 43318.9, "매매": 28, "전세": 163, "월세": 95}, "202508": {"count": 227, "avg_price": 47464.2, "매매": 33, "전세": 119, "월세": 75}, "202509": {"count": 338, "avg_price": 77015.8, "매매": 134, "전세": 119, "월세": 85}, "202510": {"count": 282, "avg_price": 64353.2, "매매": 76, "전세": 123, "월세": 83}, "202511": {"count": 220, "avg_price": 42797.1, "매매": 21, "전세": 107, "월세": 92}, "202512": {"count": 206, "avg_price": 46454.0, "매매": 25, "전세": 104, "월세": 77}}}, {"dong": "둔촌동", "total": 2132, "trade_mix": {"매매": 552, "전세": 1050, "월세": 530}, "avg_sale_price": 94697.4, "sale_count": 552, "series": {"202501": {"count": 357, "avg_price": 59749.4, "매매": 24, "전세": 221, "월세": 112}, "202502": {"count": 217, "avg_price": 58004.0, "매매": 38, "전세": 123, "월세": 56}, "202503": {"count": 243, "avg_price": 59664.3, "매매": 55, "전세": 125, "월세": 63}, "202504": {"count": 146, "avg_price": 53511.1, "매매": 36, "전세": 73, "월세": 37}, "202505": {"count": 148, "avg_price": 51143.3, "매매": 41, "전세": 76, "월세": 31}, "202506": {"count": 231, "avg_price": 61371.3, "매매": 99, "전세": 94, "월세": 38}, "202507": {"count": 143, "avg_price": 43048.7, "매매": 27, "전세": 73, "월세": 43}, "202508": {"count": 116, "avg_price": 48094.1, "매매": 30, "전세": 56, "월세": 30}, "202509": {"count": 175, "avg_price": 67819.4, "매매": 78, "전세": 67, "월세": 30}, "202510": {"count": 161, "avg_price": 70626.9, "매매": 77, "전세": 51, "월세": 33}, "202511": {"count": 94, "avg_price": 46666.2, "매매": 14, "전세": 45, "월세": 35}, "202512": {"count": 101, "avg_price": 55837.3, "매매": 33, "전세": 46, "월세": 22}}}], "by_month_total": {"202501": 3012, "202502": 5198, "202503": 4691, "202504": 3506, "202505": 3636, "202506": 4170, "202507": 3127, "202508": 3069, "202509": 3906, "202510": 3567, "202511": 2940, "202512": 3099}, "by_trade": {"매매": 7918, "월세": 20647, "전세": 15355, "월세 전세금 변환": 1}, "by_build_ty": {"아파트": 24222, "다세대": 8983, "연립": 405, "연립다세대": 4, "다가구": 3884, "단독": 2739, "오피스텔": 3684}};
+const SITE_CANDIDATES = [["A후보지",716],["B후보지",955],["C후보지",84],["D후보지",0],["E후보지",50]];
+
+/* ===================== REAL ESTATE DASHBOARD ===================== */
+function renderRealEstate(){
+  const filterbar = document.getElementById('filterbar');
+  const kpis = document.getElementById('kpis');
+  const panels = document.getElementById('panels');
+
+  const dongOptions = ['전체', ...GANGDONG.dongs.map(d=>d.dong)];
+  const sel = document.createElement('select');
+  sel.innerHTML = dongOptions.map(d=>`<option value="${d}">${d}</option>`).join('');
+  const tradeSel = document.createElement('select');
+  tradeSel.innerHTML = ['전체','매매','전세','월세'].map(t=>`<option>${t}</option>`).join('');
+  const reset = document.createElement('button'); reset.className='btn'; reset.textContent='초기화';
+  const csv = document.createElement('button'); csv.className='btn primary'; csv.textContent='CSV 저장';
+
+  filterbar.appendChild(field('행정동 선택', '')).appendChild(sel);
+  filterbar.appendChild(field('거래 유형', '')).appendChild(tradeSel);
+  const btnrow = document.createElement('div'); btnrow.className='btnrow'; btnrow.append(reset,csv);
+  filterbar.appendChild(btnrow);
+
+  function draw(){
+    const dongFilter = sel.value;
+    const tradeFilter = tradeSel.value;
+    let list = GANGDONG.dongs.filter(d=>d.dong!=='기타' || dongFilter==='기타' || dongFilter==='전체');
+    if(dongFilter!=='전체') list = list.filter(d=>d.dong===dongFilter);
+
+    const totalCount = list.reduce((s,d)=>s+ (tradeFilter==='전체'? d.total : d.trade_mix[tradeFilter]||0),0);
+    const saleCount = list.reduce((s,d)=>s+d.sale_count,0);
+    const saleSum = list.reduce((s,d)=>s+ (d.avg_sale_price||0)*d.sale_count,0);
+    const avgSale = saleCount? Math.round(saleSum/saleCount) : null;
+    const jeonse = list.reduce((s,d)=>s+d.trade_mix['전세'],0);
+    const wolse = list.reduce((s,d)=>s+d.trade_mix['월세'],0);
+
+    kpis.innerHTML='';
+    kpi(kpis, fmt(totalCount)+'건', (dongFilter==='전체'?'조회 거래건수 (전체)':'조회 거래건수 ('+dongFilter+')'));
+    kpi(kpis, avgSale? fmt(Math.round(avgSale/10000*10)/10)+'억원' : '–', '평균 매매가 (조회 기준)');
+    kpi(kpis, fmt(saleCount)+'건', '매매 거래건수');
+    kpi(kpis, fmt(jeonse)+'건', '전세 거래건수');
+    kpi(kpis, fmt(wolse)+'건', '월세 거래건수');
+
+    panels.innerHTML='';
+    const p1 = panel(panels,{title:'월별 거래건수 추이', sub: (dongFilter==='전체'?'전체 행정동':dongFilter) + ' · ' + (tradeFilter==='전체'?'전체 거래유형':tradeFilter) + ' · 2025년 1월~12월', full:true});
+    const monthLabels = GANGDONG.months.map(m=>m.slice(4)+'월');
+    const monthSeries = GANGDONG.months.map((m,i)=>{
+      const v = list.reduce((s,d)=>s+ (tradeFilter==='전체' ? (d.series[m]?.count||0) : (d.series[m]?.[tradeFilter]||0)),0);
+      return [monthLabels[i], v];
+    });
+    lineChart(p1, monthSeries, {w:1040,h:230});
+
+    const g2 = document.createElement('div'); g2.className='grid2'; panels.appendChild(g2);
+    const c1 = document.createElement('div'); const c2 = document.createElement('div'); g2.append(c1,c2);
+    const p2 = panel(c1,{title:'행정동별 거래량 순위', sub:'2025년 누적 거래건수 기준 · '+(tradeFilter==='전체'?'전체 거래유형':tradeFilter)});
+    const rank = GANGDONG.dongs.map(d=>[d.dong, tradeFilter==='전체'?d.total:(d.trade_mix[tradeFilter]||0), d.dong==='기타'?'#9199a6':PAL.blue]).sort((a,b)=>b[1]-a[1]);
+    hBarChart(p2, rank, {w:500});
+
+    const p3 = panel(c2,{title:'중개사무소 입지 후보 비교', sub:'후보 5곳 반경 300m 내 2025년 실거래 건수'});
+    vBarChart(p3, SITE_CANDIDATES.map(d=>[d[0],d[1]]), {single:PAL.aqua, w:500, h:200});
+
+    const p4 = panel(panels,{title:'행정동별 거래유형 구성', sub:'매매 · 전세 · 월세 비중', full:true});
+    const W=1040,H=28*GANGDONG.dongs.length+10,padL=70,padR=16;
+    const svg = svgEl('svg',{viewBox:`0 0 ${W} ${H}`, width:'100%', height:'auto'});
+    GANGDONG.dongs.forEach((d,i)=>{
+      const y=6+i*28; const tot=d.trade_mix['매매']+d.trade_mix['전세']+d.trade_mix['월세']||1;
+      let xoff=padL; const segs=[['매매',PAL.blue],['전세',PAL.aqua],['월세',PAL.orange]];
+      svg.appendChild(svgEl('text',{x:padL-8,y:y+14,'text-anchor':'end','font-size':10.5,fill:ink()})).textContent=d.dong;
+      segs.forEach(([k,col])=>{
+        const w=(d.trade_mix[k]/tot)*(W-padL-padR);
+        svg.appendChild(svgEl('rect',{x:xoff,y:y,width:Math.max(w-1.5,0),height:20,rx:3,fill:col}));
+        xoff+=w;
+      });
+    });
+    p4.appendChild(svg);
+    const lg=document.createElement('div'); lg.className='legend';
+    lg.innerHTML = `<span><span class="dot" style="background:${PAL.blue}"></span>매매</span><span><span class="dot" style="background:${PAL.aqua}"></span>전세</span><span><span class="dot" style="background:${PAL.orange}"></span>월세</span>`;
+    p4.appendChild(lg);
+  }
+  [sel,tradeSel].forEach(el=>el.addEventListener('change',draw));
+  reset.addEventListener('click',()=>{ sel.value='전체'; tradeSel.value='전체'; draw(); });
+  csv.addEventListener('click',()=>{
+    let rows=[['행정동','총거래건수','매매','전세','월세','평균매매가(만원)']];
+    GANGDONG.dongs.forEach(d=>rows.push([d.dong,d.total,d.trade_mix['매매'],d.trade_mix['전세'],d.trade_mix['월세'],d.avg_sale_price||'']));
+    downloadCsv('강동구_실거래_요약.csv', rows);
+  });
+  draw();
+}
+renderRealEstate();
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', ()=>setTimeout(renderRealEstate,0));
+</script>
+</body>
+</html>

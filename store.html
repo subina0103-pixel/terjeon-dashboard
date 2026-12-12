@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>상권·점포 분석 | 터전 공인중개사</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f7f8fa; --surface:#ffffff; --surface2:#f1f3f6; --text:#15181e; --text2:#666b76;
+  --line:#e4e7ec; --navy:#15294d; --navy2:#1d3a68;
+  --blue:#257de0; --orange:#f47230; --aqua:#00b894; --yellow:#f2a600; --violet:#6a4ce2; --green:#0aac23; --red:#dc3c3d;
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#0b0d10; --surface:#15171b; --surface2:#1b1e23; --text:#eceef1; --text2:#9199a6;
+    --line:#2a2d33; --navy:#0e1b30; --navy2:#16294a;
+    --blue:#338ced; --orange:#e76624; --aqua:#00a888; --yellow:#d28e05; --violet:#9887ef; --green:#19c23a; --red:#eb6263;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0b0d10; --surface:#15171b; --surface2:#1b1e23; --text:#eceef1; --text2:#9199a6;
+  --line:#2a2d33; --navy:#0e1b30; --navy2:#16294a;
+  --blue:#338ced; --orange:#e76624; --aqua:#00a888; --yellow:#d28e05; --violet:#9887ef; --green:#19c23a; --red:#eb6263;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{
+  margin:0; color:var(--text);
+  font-family:"Pretendard Variable","Noto Sans KR",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));
+  line-height:1.5;
+}
+h1,h2,h3{font-family:"Space Grotesk","Noto Sans KR",sans-serif; text-wrap:balance; letter-spacing:-0.01em; margin:0}
+a{color:inherit}
+.wrap{max-width:1180px; margin:0 auto}
+
+header.site{
+  position:sticky; top:0; z-index:20;
+  background:var(--navy); color:#fff; border-bottom:1px solid rgba(255,255,255,.08);
+}
+header.site .bar{display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.85rem 0; max-width:1180px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px));}
+.brand{display:flex; align-items:center; gap:.5rem; font-weight:700; font-size:1.02rem; text-decoration:none; color:#fff; white-space:nowrap}
+.brand .mark{width:26px; height:26px; border-radius:7px; background:linear-gradient(135deg,var(--blue),var(--aqua)); display:flex; align-items:center; justify-content:center; font-size:14px; flex:none}
+.sitenav{display:flex; gap:.2rem; overflow-x:auto}
+.sitenav a{font-size:.84rem; color:rgba(255,255,255,.75); text-decoration:none; padding:.5rem .8rem; border-radius:8px; white-space:nowrap}
+.sitenav a:hover, .sitenav a.active{color:#fff; background:rgba(255,255,255,.1)}
+
+.dash-head{background:linear-gradient(170deg,var(--navy),var(--navy2)); color:#fff; padding-block:2.2rem 1.8rem}
+.dash-head .inner{max-width:1180px; margin:0 auto}
+.dash-head .eyebrow{font-size:.74rem; letter-spacing:.1em; text-transform:uppercase; color:rgba(255,255,255,.6); margin-bottom:.5rem}
+.dash-head h1{font-size:clamp(1.4rem,3vw,1.9rem); margin-bottom:.4rem}
+.dash-head p{color:rgba(255,255,255,.75); font-size:.88rem; max-width:62ch; margin:0}
+.dash-body{padding-block:1.6rem 3rem}
+.filterbar{
+  display:flex; flex-wrap:wrap; gap:.7rem; align-items:end; background:var(--surface); border:1px solid var(--line);
+  border-radius:var(--radius); padding:1rem 1.1rem; margin-bottom:1.4rem;
+}
+.field{display:flex; flex-direction:column; gap:.3rem; min-width:0}
+.field label{font-size:.72rem; color:var(--text2); font-weight:600}
+.field select, .field input{
+  font-size:.85rem; padding:.5rem .6rem; border-radius:8px; border:1px solid var(--line);
+  background:var(--surface2); color:var(--text); min-width:120px;
+}
+.field input{min-width:180px}
+.field.grow{flex:1 1 220px}
+.btnrow{display:flex; gap:.5rem; margin-left:auto}
+button.btn{
+  font-size:.84rem; padding:.55rem .9rem; border-radius:8px; border:1px solid var(--line);
+  background:var(--surface2); color:var(--text); cursor:pointer; font-weight:600;
+}
+button.btn.primary{background:var(--blue); border-color:var(--blue); color:#fff}
+button.btn:hover{filter:brightness(1.06)}
+.kpis{display:grid; grid-template-columns:repeat(5,1fr); gap:.8rem; margin-bottom:1.5rem}
+.kpi{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:.9rem 1rem; min-width:0}
+.kpi .v{font-size:1.5rem; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap}
+.kpi .v.good{color:var(--green)} .kpi .v.bad{color:var(--red)}
+.kpi .l{font-size:.74rem; color:var(--text2); margin-top:.2rem}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:1rem}
+.panel{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1rem 1.2rem .8rem; margin-bottom:1rem; min-width:0}
+.panel h3{font-size:.92rem; margin-bottom:.15rem}
+.panel .sub{font-size:.78rem; color:var(--text2); margin-bottom:.5rem}
+.panel.full{grid-column:1/-1}
+table{width:100%; border-collapse:collapse; font-size:.8rem}
+th,td{text-align:left; padding:.4rem .55rem; border-bottom:1px solid var(--line)}
+th{color:var(--text2); font-weight:600; font-size:.73rem; text-transform:uppercase; letter-spacing:.02em}
+td.num, th.num{text-align:right; font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}
+.legend{display:flex; gap:1rem; flex-wrap:wrap; font-size:.76rem; color:var(--text2); margin-top:.6rem}
+.legend .dot{display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:.35rem; vertical-align:middle}
+.panel .body{position:relative}
+.chart-tip{
+  position:absolute; pointer-events:none; opacity:0; transition:opacity .08s ease;
+  background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:.45rem .65rem;
+  font-size:.74rem; line-height:1.45; box-shadow:0 10px 26px -14px rgba(0,0,0,.4); z-index:6; white-space:nowrap;
+}
+.chart-tip b{font-variant-numeric:tabular-nums}
+svg .hit{cursor:pointer}
+footer.site{border-top:1px solid var(--line); padding-block:1.6rem; color:var(--text2); font-size:.78rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:.5rem}
+@media (max-width:860px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="bar">
+    <a href="index.html" class="brand"><span class="mark">터</span>터전 공인중개사</a>
+    <nav class="sitenav">
+      <a href="index.html">홈</a>
+      <a href="realestate.html">부동산 거래 분석</a>
+      <a href="store.html" class="active">상권·점포 분석</a>
+      <a href="timeseries.html">시계열 분석</a>
+    </nav>
+  </div>
+</header>
+
+<div class="dash-head">
+  <div class="inner wrap">
+    <p class="eyebrow">TERJEON REALTY · DATA INSIGHT</p>
+    <h1>강북구·수유역 상권·점포 분석</h1>
+    <p>터전 공인중개사 | 지하철·버스 보로노이 분할 + 폭 6m 이상 도로 20m 동선버퍼 교차분석 · 데이터 기준 상가업소정보(소상공인시장진흥공단)</p>
+  </div>
+</div>
+<div class="wrap dash-body">
+  <div class="filterbar" id="filterbar"></div>
+  <div class="kpis" id="kpis"></div>
+  <div id="panels"></div>
+</div>
+<footer class="site wrap">
+  <span>© 2026 터전 공인중개사. GIS부동산빅데이터실무 13주차 실습 결과물.</span>
+  <span>QGIS 3.40.1 공간분석 · AI(Claude) 데이터 정리 및 시각화</span>
+</footer>
+
+<script>
+/* ===================== shared utilities ===================== */
+function isDark(){
+  const t = document.documentElement.getAttribute('data-theme');
+  if(t==='dark') return true;
+  if(t==='light') return false;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+const PAL = {blue:'#257de0',orange:'#f47230',aqua:'#00b894',yellow:'#f2a600',magenta:'#ee7fac',green:'#0aac23',violet:'#6a4ce2',red:'#dc3c3d'};
+function ink(){return isDark()?'#eceef1':'#15181e'}
+function ink2(){return isDark()?'#9199a6':'#666b76'}
+function gridc(){return isDark()?'#2a2d33':'#e4e7ec'}
+function fmt(n){ return n==null? '–' : Number(n).toLocaleString('ko-KR') }
+function svgEl(tag,attrs){ const el=document.createElementNS('http://www.w3.org/2000/svg',tag); for(const k in attrs) el.setAttribute(k,attrs[k]); return el; }
+function chartTip(container){ const t=document.createElement('div'); t.className='chart-tip'; container.appendChild(t); return t; }
+function placeTip(container,t,x,y,html){
+  t.innerHTML = html;
+  const cw = container.clientWidth || 600;
+  let left = x+14; if(left+170>cw) left = x-170-14; if(left<0) left=4;
+  t.style.left = left+'px'; t.style.top = Math.max(y-14,0)+'px'; t.style.opacity='1';
+}
+function hideTip(t){ t.style.opacity='0'; }
+
+function hBarChart(container, data, opts={}){
+  container.innerHTML='';
+  const rowH = opts.rowH||22, padL=opts.padL||88, padR=48, padT=3;
+  const W = opts.w||560, H = padT + data.length*rowH + 3;
+  const plotW = W-padL-padR;
+  const maxV = Math.max(...data.map(d=>d[1]),1);
+  const svg = svgEl('svg',{viewBox:`0 0 ${W} ${H}`, width:'100%', height:'auto'});
+  const tip = chartTip(container);
+  data.forEach((d,i)=>{
+    const y = padT + i*rowH;
+    const w = (d[1]/maxV)*plotW;
+    const bar = svgEl('rect',{class:'hit',x:padL,y:y+3,width:Math.max(w,2),height:rowH-8,rx:4,fill:d[2]||PAL.blue});
+    bar.addEventListener('mouseenter',()=>{
+      bar.setAttribute('opacity',0.78);
+      const r = bar.getBoundingClientRect(), cr = container.getBoundingClientRect();
+      placeTip(container, tip, r.right-cr.left, r.top-cr.top, `<b>${d[0]}</b><br>${fmt(d[1])}`);
+    });
+    bar.addEventListener('mouseleave',()=>{ bar.setAttribute('opacity',1); hideTip(tip); });
+    svg.appendChild(bar);
+    const lbl = svgEl('text',{x:padL-6,y:y+rowH/2+3,'text-anchor':'end','font-size':10.5,fill:ink()}); lbl.textContent=d[0]; svg.appendChild(lbl);
+    const vl = svgEl('text',{x:padL+w+6,y:y+rowH/2+3,'font-size':10,fill:ink2()}); vl.textContent=fmt(d[1]); svg.appendChild(vl);
+  });
+  container.appendChild(svg);
+}
+
+function paretoChart(container, data, opts={}){
+  container.innerHTML='';
+  const W=opts.w||780,H=opts.h||330,padL=40,padR=42,padT=8,padB=80;
+  const plotW=W-padL-padR, plotH=H-padT-padB;
+  const total = data.reduce((s,d)=>s+d[1],0);
+  let cum=0; const cumPct = data.map(d=>{cum+=d[1]; return cum/total*100;});
+  const maxV=Math.max(...data.map(d=>d[1]));
+  const bw=plotW/data.length;
+  const svg = svgEl('svg',{viewBox:`0 0 ${W} ${H}`, width:'100%', height:'auto'});
+  for(let i=0;i<=4;i++){
+    const y=padT+plotH-(plotH*i/4);
+    svg.appendChild(svgEl('line',{x1:padL,x2:W-padR,y1:y,y2:y,stroke:gridc(),'stroke-width':1}));
+    const lbl=svgEl('text',{x:padL-6,y:y+3,'text-anchor':'end','font-size':9,fill:ink2()}); lbl.textContent=Math.round(maxV*i/4); svg.appendChild(lbl);
+  }
+  const tip = chartTip(container);
+  data.forEach((d,i)=>{
+    const x=padL+i*bw+bw*0.18, w=bw*0.64;
+    const h=(d[1]/maxV)*plotH, y=padT+plotH-h;
+    const bar = svgEl('rect',{class:'hit',x,y,width:w,height:Math.max(h,1),rx:3,fill:d[2]||PAL.blue});
+    bar.addEventListener('mouseenter',()=>{
+      bar.setAttribute('opacity',0.78);
+      const r = bar.getBoundingClientRect(), cr = container.getBoundingClientRect();
+      placeTip(container, tip, r.left-cr.left+r.width/2, r.top-cr.top, `<b>${d[0]}</b><br>${fmt(d[1])}건 · 누적 ${cumPct[i].toFixed(1)}%`);
+    });
+    bar.addEventListener('mouseleave',()=>{ bar.setAttribute('opacity',1); hideTip(tip); });
+    svg.appendChild(bar);
+    const vlabel=svgEl('text',{x:x+w/2,y:y-5,'text-anchor':'middle','font-size':8.5,fill:ink2()}); vlabel.textContent=d[1]; svg.appendChild(vlabel);
+    const t=svgEl('text',{x:x+w/2,y:padT+plotH+12,'text-anchor':'end','font-size':8.3,fill:ink2(),transform:`rotate(-55 ${x+w/2} ${padT+plotH+12})`}); t.textContent=d[0]; svg.appendChild(t);
+  });
+  let pathD='';
+  data.forEach((d,i)=>{ const x=padL+i*bw+bw*0.5, y=padT+plotH-(cumPct[i]/100)*plotH; pathD+=(i===0?'M':'L')+x+','+y+' '; });
+  svg.appendChild(svgEl('path',{d:pathD.trim(),fill:'none',stroke:PAL.orange,'stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round'}));
+  data.forEach((d,i)=>{
+    const x=padL+i*bw+bw*0.5, y=padT+plotH-(cumPct[i]/100)*plotH;
+    const dot = svgEl('circle',{class:'hit',cx:x,cy:y,r:7,fill:PAL.orange,opacity:0});
+    const visDot = svgEl('circle',{cx:x,cy:y,r:2.4,fill:PAL.orange});
+    dot.addEventListener('mouseenter',()=>{
+      const r = dot.getBoundingClientRect(), cr = container.getBoundingClientRect();
+      placeTip(container, tip, r.left-cr.left+r.width/2, r.top-cr.top, `<b>${d[0]}</b><br>누적 ${cumPct[i].toFixed(1)}%`);
+    });
+    dot.addEventListener('mouseleave',()=>hideTip(tip));
+    svg.appendChild(visDot); svg.appendChild(dot);
+  });
+  const y80=padT+plotH-0.8*plotH;
+  svg.appendChild(svgEl('line',{x1:padL,x2:W-padR,y1:y80,y2:y80,stroke:PAL.orange,'stroke-width':1,'stroke-dasharray':'3,3',opacity:0.5}));
+  const l80=svgEl('text',{x:W-padR+4,y:y80+3,'font-size':8.5,fill:PAL.orange}); l80.textContent='80%'; svg.appendChild(l80);
+  container.appendChild(svg);
+}
+
+function field(labelText, innerHTML){
+  const d = document.createElement('div'); d.className='field'; d.innerHTML = `<label>${labelText}</label>${innerHTML}`; return d;
+}
+function kpi(container, value, label, cls){
+  const d=document.createElement('div'); d.className='kpi';
+  d.innerHTML = `<div class="v ${cls||''}">${value}</div><div class="l">${label}</div>`;
+  container.appendChild(d);
+}
+function panel(container, {title,sub,full}){
+  const d=document.createElement('div'); d.className='panel'+(full?' full':'');
+  d.innerHTML = `<h3>${title}</h3>${sub?`<div class="sub">${sub}</div>`:''}<div class="body"></div>`;
+  container.appendChild(d);
+  return d.querySelector('.body');
+}
+function downloadCsv(filename, rows){
+  const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  const blob = new Blob(['﻿'+csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 2000);
+}
+
+/* ===================== DATA ===================== */
+const PARETO = [
+["PC/오락/당구/볼링등",11],["가방/신발/액세서리",3],["가정/주방/인테리어",7],["개인/가정용품수리",2],
+["건강/미용식품",4],["광고/인쇄",1],["기타서비스업",1],["기타판매업",5],["닭/오리요리",12],
+["무도/유흥/가무",11],["모텔/여관/여인숙",3],["물품기기대여",1],["별식/퓨전요리",5],["부동산중개",16],
+["분식",18],["사무/문구/컴퓨터",6],["사진",1],["사진/광학/정밀기기소매",6],["선물/팬시/기념품",3],
+["세탁/가사서비스",17],["시계/귀금속소매",1],["애견/애완/동물",1],["양식",7],["요가/단전/마사지",1],
+["운동/경기용품소매",1],["유아교육",3],["유흥주점",49],["음/식료품소매",14],["의복의류",17],
+["이/미용/건강",73],["일식/수산물",11],["자동차/이륜차",10],["장례/묘지",1],["제과제빵떡케익",6],
+["종합소매점",23],["주유소/충전소",1],["중식",4],["책/서적/도서",1],["철물/난방/건설자재소매",1],
+["커피점/카페",24],["패스트푸드",9],["학원-보습교습입시",7],["학원-어학",1],["학원-예능취미체육",2],
+["학원-음악미술무용",3],["학원기타",5],["한식",66],["화장품소매",5]
+];
+const FLOORS = [["1층",242],["2층",51],["3층",31],["4층",15],["5층",6],["6층",4],["7층",1],["8층",2],["지하",1],["층정보없음",127]];
+
+/* ===================== STORE DASHBOARD ===================== */
+function renderStore(){
+  const filterbar = document.getElementById('filterbar');
+  const kpis = document.getElementById('kpis');
+  const panels = document.getElementById('panels');
+
+  const topSel = document.createElement('select');
+  [10,15,25,48].forEach(n=>topSel.innerHTML+=`<option value="${n}">상위 ${n}개</option>`);
+  topSel.value=15;
+  const catOptions = ['전체', ...PARETO.slice().sort((a,b)=>b[1]-a[1]).map(d=>d[0])];
+  const catSel = document.createElement('select');
+  catSel.innerHTML = catOptions.map(c=>`<option value="${c}">${c}</option>`).join('');
+  const reset = document.createElement('button'); reset.className='btn'; reset.textContent='초기화';
+  const csv = document.createElement('button'); csv.className='btn primary'; csv.textContent='CSV 저장';
+
+  filterbar.appendChild(field('상위 표시','')).appendChild(topSel);
+  const fsearch=field('업종 선택',''); fsearch.className='field grow'; fsearch.appendChild(catSel);
+  filterbar.appendChild(fsearch);
+  const btnrow=document.createElement('div'); btnrow.className='btnrow'; btnrow.append(reset,csv);
+  filterbar.appendChild(btnrow);
+
+  function draw(){
+    const catFilter = catSel.value;
+    let list = PARETO.filter(d=>catFilter==='전체' || d[0]===catFilter);
+    const sorted = list.slice().sort((a,b)=>b[1]-a[1]);
+    const topN = Number(topSel.value);
+    const shown = sorted.slice(0,topN);
+    const restSum = sorted.slice(topN).reduce((s,d)=>s+d[1],0);
+    const chartData = shown.concat(restSum>0?[['기타 '+(sorted.length-topN)+'종',restSum]]:[]);
+
+    const totalStores = 822, bufferCaptured = sorted.reduce((s,d)=>s+d[1],0);
+    kpis.innerHTML='';
+    kpi(kpis, fmt(totalStores)+'건', '수유역 반경 내 전체 상가업소');
+    kpi(kpis, fmt(bufferCaptured)+'건', catFilter!=='전체'? '선택 업종 내 점포수' : '동선버퍼(20m) 포착 점포수');
+    kpi(kpis, fmt(sorted.length)+'종', '업종(상권업종_2) 수');
+    kpi(kpis, sorted[0]? sorted[0][0] : '–', '최다 업종');
+    kpi(kpis, sorted[0]? fmt(sorted[0][1])+'건' : '–', '최다 업종 점포수');
+
+    panels.innerHTML='';
+    const p1 = panel(panels,{title:'업종별 점포 분포 — 파레토 분석', sub:`상권업종_2 기준 · 상위 ${topN}개 표시 (막대: 점포수, 선: 누적비율)`, full:true});
+    paretoChart(p1, chartData, {w:1040,h:340});
+
+    const g2=document.createElement('div'); g2.className='grid2'; panels.appendChild(g2);
+    const c1=document.createElement('div'); const c2=document.createElement('div'); g2.append(c1,c2);
+    const p2 = panel(c1,{title:'층별 점포 분포', sub:'버퍼 내 포착 점포의 등록 층수'});
+    hBarChart(p2, FLOORS.map(d=>[d[0],d[1],PAL.aqua]), {w:500});
+
+    const p3 = panel(c2,{title:'보로노이 분할 요약', sub:'서울시 지하철역·수유역 일대 버스정류장 기준'});
+    p3.innerHTML = `
+      <div class="tablewrap"><table>
+        <thead><tr><th>기준 시설</th><th class="num">시설 수</th><th class="num">분할 폴리곤</th></tr></thead>
+        <tbody>
+          <tr><td>서울시 지하철역</td><td class="num">273개소</td><td class="num">273개</td></tr>
+          <tr><td>수유역 일대 버스정류장</td><td class="num">148개소</td><td class="num">148개</td></tr>
+          <tr><td>폭 6m 이상 도로(강북구)</td><td class="num">652개 구간</td><td class="num">버퍼 1개(통합)</td></tr>
+        </tbody>
+      </table></div>`;
+  }
+  topSel.addEventListener('change',draw); catSel.addEventListener('change',draw);
+  reset.addEventListener('click',()=>{ topSel.value=15; catSel.value='전체'; draw(); });
+  csv.addEventListener('click',()=>{
+    const rows=[['업종(상권업종_2)','점포수'], ...PARETO.slice().sort((a,b)=>b[1]-a[1])];
+    downloadCsv('수유역_업종별_파레토.csv', rows);
+  });
+  draw();
+}
+renderStore();
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', ()=>setTimeout(renderStore,0));
+</script>
+</body>
+</html>
